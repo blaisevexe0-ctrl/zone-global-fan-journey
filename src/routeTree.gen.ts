@@ -37,6 +37,23 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TicketingRouteImport } from './routes/ticketing'
 import { Route as WorldTourRouteImport } from './routes/world-tour'
 import { Route as ZoneRouteImport } from './routes/zone'
+import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminAnnouncementsRouteImport } from './routes/admin/announcements'
+import { Route as AdminContentRouteImport } from './routes/admin/content'
+import { Route as AdminCustomersRouteImport } from './routes/admin/customers'
+import { Route as AdminDigitalRouteImport } from './routes/admin/digital'
+import { Route as AdminEventsRouteImport } from './routes/admin/events'
+import { Route as AdminLocationsRouteImport } from './routes/admin/locations'
+import { Route as AdminLogsRouteImport } from './routes/admin/logs'
+import { Route as AdminMembershipRouteImport } from './routes/admin/membership'
+import { Route as AdminMerchRouteImport } from './routes/admin/merch'
+import { Route as AdminPaymentsRouteImport } from './routes/admin/payments'
+import { Route as AdminReleasesRouteImport } from './routes/admin/releases'
+import { Route as AdminReservationsRouteImport } from './routes/admin/reservations'
+import { Route as AdminSettingsRouteImport } from './routes/admin/settings'
+import { Route as AdminTicketsRouteImport } from './routes/admin/tickets'
+import { Route as AdminTourRouteImport } from './routes/admin/tour'
+import { Route as AdminVenuesRouteImport } from './routes/admin/venues'
 import { Route as AnnouncementsIdRouteImport } from './routes/announcements.$id'
 import { Route as ArtistsIdRouteImport } from './routes/artists.$id'
 import { Route as ReleasesIdRouteImport } from './routes/releases.$id'
@@ -183,6 +200,91 @@ const ZoneRoute = ZoneRouteImport.update({
   path: '/zone',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAnnouncementsRoute = AdminAnnouncementsRouteImport.update({
+  id: '/announcements',
+  path: '/announcements',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminContentRoute = AdminContentRouteImport.update({
+  id: '/content',
+  path: '/content',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCustomersRoute = AdminCustomersRouteImport.update({
+  id: '/customers',
+  path: '/customers',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminDigitalRoute = AdminDigitalRouteImport.update({
+  id: '/digital',
+  path: '/digital',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminEventsRoute = AdminEventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminLocationsRoute = AdminLocationsRouteImport.update({
+  id: '/locations',
+  path: '/locations',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminLogsRoute = AdminLogsRouteImport.update({
+  id: '/logs',
+  path: '/logs',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminMembershipRoute = AdminMembershipRouteImport.update({
+  id: '/membership',
+  path: '/membership',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminMerchRoute = AdminMerchRouteImport.update({
+  id: '/merch',
+  path: '/merch',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPaymentsRoute = AdminPaymentsRouteImport.update({
+  id: '/payments',
+  path: '/payments',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminReleasesRoute = AdminReleasesRouteImport.update({
+  id: '/releases',
+  path: '/releases',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminReservationsRoute = AdminReservationsRouteImport.update({
+  id: '/reservations',
+  path: '/reservations',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSettingsRoute = AdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminTicketsRoute = AdminTicketsRouteImport.update({
+  id: '/tickets',
+  path: '/tickets',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminTourRoute = AdminTourRouteImport.update({
+  id: '/tour',
+  path: '/tour',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminVenuesRoute = AdminVenuesRouteImport.update({
+  id: '/venues',
+  path: '/venues',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AnnouncementsIdRoute = AnnouncementsIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -213,7 +315,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/albums': typeof AlbumsRoute
   '/announcements': typeof AnnouncementsRouteWithChildren
   '/artists': typeof ArtistsRouteWithChildren
@@ -238,17 +340,33 @@ export interface FileRoutesByFullPath {
   '/ticketing': typeof TicketingRoute
   '/world-tour': typeof WorldTourRoute
   '/zone': typeof ZoneRoute
+  '/admin/announcements': typeof AdminAnnouncementsRoute
+  '/admin/content': typeof AdminContentRoute
+  '/admin/customers': typeof AdminCustomersRoute
+  '/admin/digital': typeof AdminDigitalRoute
+  '/admin/events': typeof AdminEventsRoute
+  '/admin/locations': typeof AdminLocationsRoute
+  '/admin/logs': typeof AdminLogsRoute
+  '/admin/membership': typeof AdminMembershipRoute
+  '/admin/merch': typeof AdminMerchRoute
+  '/admin/payments': typeof AdminPaymentsRoute
+  '/admin/releases': typeof AdminReleasesRoute
+  '/admin/reservations': typeof AdminReservationsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/tickets': typeof AdminTicketsRoute
+  '/admin/tour': typeof AdminTourRoute
+  '/admin/venues': typeof AdminVenuesRoute
   '/announcements/$id': typeof AnnouncementsIdRoute
   '/artists/$id': typeof ArtistsIdRoute
   '/releases/$id': typeof ReleasesIdRoute
   '/shop/$id': typeof ShopIdRoute
   '/tour/$eventId': typeof TourEventIdRoute
+  '/admin/': typeof AdminIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
-  '/admin': typeof AdminRoute
   '/albums': typeof AlbumsRoute
   '/announcements': typeof AnnouncementsRouteWithChildren
   '/artists': typeof ArtistsRouteWithChildren
@@ -273,18 +391,35 @@ export interface FileRoutesByTo {
   '/ticketing': typeof TicketingRoute
   '/world-tour': typeof WorldTourRoute
   '/zone': typeof ZoneRoute
+  '/admin/announcements': typeof AdminAnnouncementsRoute
+  '/admin/content': typeof AdminContentRoute
+  '/admin/customers': typeof AdminCustomersRoute
+  '/admin/digital': typeof AdminDigitalRoute
+  '/admin/events': typeof AdminEventsRoute
+  '/admin/locations': typeof AdminLocationsRoute
+  '/admin/logs': typeof AdminLogsRoute
+  '/admin/membership': typeof AdminMembershipRoute
+  '/admin/merch': typeof AdminMerchRoute
+  '/admin/payments': typeof AdminPaymentsRoute
+  '/admin/releases': typeof AdminReleasesRoute
+  '/admin/reservations': typeof AdminReservationsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/tickets': typeof AdminTicketsRoute
+  '/admin/tour': typeof AdminTourRoute
+  '/admin/venues': typeof AdminVenuesRoute
   '/announcements/$id': typeof AnnouncementsIdRoute
   '/artists/$id': typeof ArtistsIdRoute
   '/releases/$id': typeof ReleasesIdRoute
   '/shop/$id': typeof ShopIdRoute
   '/tour/$eventId': typeof TourEventIdRoute
+  '/admin': typeof AdminIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/albums': typeof AlbumsRoute
   '/announcements': typeof AnnouncementsRouteWithChildren
   '/artists': typeof ArtistsRouteWithChildren
@@ -309,11 +444,28 @@ export interface FileRoutesById {
   '/ticketing': typeof TicketingRoute
   '/world-tour': typeof WorldTourRoute
   '/zone': typeof ZoneRoute
+  '/admin/announcements': typeof AdminAnnouncementsRoute
+  '/admin/content': typeof AdminContentRoute
+  '/admin/customers': typeof AdminCustomersRoute
+  '/admin/digital': typeof AdminDigitalRoute
+  '/admin/events': typeof AdminEventsRoute
+  '/admin/locations': typeof AdminLocationsRoute
+  '/admin/logs': typeof AdminLogsRoute
+  '/admin/membership': typeof AdminMembershipRoute
+  '/admin/merch': typeof AdminMerchRoute
+  '/admin/payments': typeof AdminPaymentsRoute
+  '/admin/releases': typeof AdminReleasesRoute
+  '/admin/reservations': typeof AdminReservationsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/tickets': typeof AdminTicketsRoute
+  '/admin/tour': typeof AdminTourRoute
+  '/admin/venues': typeof AdminVenuesRoute
   '/announcements/$id': typeof AnnouncementsIdRoute
   '/artists/$id': typeof ArtistsIdRoute
   '/releases/$id': typeof ReleasesIdRoute
   '/shop/$id': typeof ShopIdRoute
   '/tour/$eventId': typeof TourEventIdRoute
+  '/admin/': typeof AdminIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -346,17 +498,33 @@ export interface FileRouteTypes {
     | '/ticketing'
     | '/world-tour'
     | '/zone'
+    | '/admin/announcements'
+    | '/admin/content'
+    | '/admin/customers'
+    | '/admin/digital'
+    | '/admin/events'
+    | '/admin/locations'
+    | '/admin/logs'
+    | '/admin/membership'
+    | '/admin/merch'
+    | '/admin/payments'
+    | '/admin/releases'
+    | '/admin/reservations'
+    | '/admin/settings'
+    | '/admin/tickets'
+    | '/admin/tour'
+    | '/admin/venues'
     | '/announcements/$id'
     | '/artists/$id'
     | '/releases/$id'
     | '/shop/$id'
     | '/tour/$eventId'
+    | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
     | '/account'
-    | '/admin'
     | '/albums'
     | '/announcements'
     | '/artists'
@@ -381,11 +549,28 @@ export interface FileRouteTypes {
     | '/ticketing'
     | '/world-tour'
     | '/zone'
+    | '/admin/announcements'
+    | '/admin/content'
+    | '/admin/customers'
+    | '/admin/digital'
+    | '/admin/events'
+    | '/admin/locations'
+    | '/admin/logs'
+    | '/admin/membership'
+    | '/admin/merch'
+    | '/admin/payments'
+    | '/admin/releases'
+    | '/admin/reservations'
+    | '/admin/settings'
+    | '/admin/tickets'
+    | '/admin/tour'
+    | '/admin/venues'
     | '/announcements/$id'
     | '/artists/$id'
     | '/releases/$id'
     | '/shop/$id'
     | '/tour/$eventId'
+    | '/admin'
   id:
     | '__root__'
     | '/'
@@ -416,18 +601,35 @@ export interface FileRouteTypes {
     | '/ticketing'
     | '/world-tour'
     | '/zone'
+    | '/admin/announcements'
+    | '/admin/content'
+    | '/admin/customers'
+    | '/admin/digital'
+    | '/admin/events'
+    | '/admin/locations'
+    | '/admin/logs'
+    | '/admin/membership'
+    | '/admin/merch'
+    | '/admin/payments'
+    | '/admin/releases'
+    | '/admin/reservations'
+    | '/admin/settings'
+    | '/admin/tickets'
+    | '/admin/tour'
+    | '/admin/venues'
     | '/announcements/$id'
     | '/artists/$id'
     | '/releases/$id'
     | '/shop/$id'
     | '/tour/$eventId'
+    | '/admin/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AccountRoute: typeof AccountRoute
-  AdminRoute: typeof AdminRoute
+  AdminRoute: typeof AdminRouteWithChildren
   AlbumsRoute: typeof AlbumsRoute
   AnnouncementsRoute: typeof AnnouncementsRouteWithChildren
   ArtistsRoute: typeof ArtistsRouteWithChildren
@@ -654,6 +856,125 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ZoneRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/announcements': {
+      id: '/admin/announcements'
+      path: '/announcements'
+      fullPath: '/admin/announcements'
+      preLoaderRoute: typeof AdminAnnouncementsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/content': {
+      id: '/admin/content'
+      path: '/content'
+      fullPath: '/admin/content'
+      preLoaderRoute: typeof AdminContentRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/customers': {
+      id: '/admin/customers'
+      path: '/customers'
+      fullPath: '/admin/customers'
+      preLoaderRoute: typeof AdminCustomersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/digital': {
+      id: '/admin/digital'
+      path: '/digital'
+      fullPath: '/admin/digital'
+      preLoaderRoute: typeof AdminDigitalRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/events': {
+      id: '/admin/events'
+      path: '/events'
+      fullPath: '/admin/events'
+      preLoaderRoute: typeof AdminEventsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/locations': {
+      id: '/admin/locations'
+      path: '/locations'
+      fullPath: '/admin/locations'
+      preLoaderRoute: typeof AdminLocationsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/logs': {
+      id: '/admin/logs'
+      path: '/logs'
+      fullPath: '/admin/logs'
+      preLoaderRoute: typeof AdminLogsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/membership': {
+      id: '/admin/membership'
+      path: '/membership'
+      fullPath: '/admin/membership'
+      preLoaderRoute: typeof AdminMembershipRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/merch': {
+      id: '/admin/merch'
+      path: '/merch'
+      fullPath: '/admin/merch'
+      preLoaderRoute: typeof AdminMerchRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/payments': {
+      id: '/admin/payments'
+      path: '/payments'
+      fullPath: '/admin/payments'
+      preLoaderRoute: typeof AdminPaymentsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/releases': {
+      id: '/admin/releases'
+      path: '/releases'
+      fullPath: '/admin/releases'
+      preLoaderRoute: typeof AdminReleasesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/reservations': {
+      id: '/admin/reservations'
+      path: '/reservations'
+      fullPath: '/admin/reservations'
+      preLoaderRoute: typeof AdminReservationsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/settings': {
+      id: '/admin/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminSettingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/tickets': {
+      id: '/admin/tickets'
+      path: '/tickets'
+      fullPath: '/admin/tickets'
+      preLoaderRoute: typeof AdminTicketsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/tour': {
+      id: '/admin/tour'
+      path: '/tour'
+      fullPath: '/admin/tour'
+      preLoaderRoute: typeof AdminTourRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/venues': {
+      id: '/admin/venues'
+      path: '/venues'
+      fullPath: '/admin/venues'
+      preLoaderRoute: typeof AdminVenuesRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/announcements/$id': {
       id: '/announcements/$id'
       path: '/$id'
@@ -692,6 +1013,48 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdminRouteChildren {
+  AdminAnnouncementsRoute: typeof AdminAnnouncementsRoute
+  AdminContentRoute: typeof AdminContentRoute
+  AdminCustomersRoute: typeof AdminCustomersRoute
+  AdminDigitalRoute: typeof AdminDigitalRoute
+  AdminEventsRoute: typeof AdminEventsRoute
+  AdminLocationsRoute: typeof AdminLocationsRoute
+  AdminLogsRoute: typeof AdminLogsRoute
+  AdminMembershipRoute: typeof AdminMembershipRoute
+  AdminMerchRoute: typeof AdminMerchRoute
+  AdminPaymentsRoute: typeof AdminPaymentsRoute
+  AdminReleasesRoute: typeof AdminReleasesRoute
+  AdminReservationsRoute: typeof AdminReservationsRoute
+  AdminSettingsRoute: typeof AdminSettingsRoute
+  AdminTicketsRoute: typeof AdminTicketsRoute
+  AdminTourRoute: typeof AdminTourRoute
+  AdminVenuesRoute: typeof AdminVenuesRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminAnnouncementsRoute: AdminAnnouncementsRoute,
+  AdminContentRoute: AdminContentRoute,
+  AdminCustomersRoute: AdminCustomersRoute,
+  AdminDigitalRoute: AdminDigitalRoute,
+  AdminEventsRoute: AdminEventsRoute,
+  AdminLocationsRoute: AdminLocationsRoute,
+  AdminLogsRoute: AdminLogsRoute,
+  AdminMembershipRoute: AdminMembershipRoute,
+  AdminMerchRoute: AdminMerchRoute,
+  AdminPaymentsRoute: AdminPaymentsRoute,
+  AdminReleasesRoute: AdminReleasesRoute,
+  AdminReservationsRoute: AdminReservationsRoute,
+  AdminSettingsRoute: AdminSettingsRoute,
+  AdminTicketsRoute: AdminTicketsRoute,
+  AdminTourRoute: AdminTourRoute,
+  AdminVenuesRoute: AdminVenuesRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 interface AnnouncementsRouteChildren {
   AnnouncementsIdRoute: typeof AnnouncementsIdRoute
 }
@@ -729,7 +1092,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AccountRoute: AccountRoute,
-  AdminRoute: AdminRoute,
+  AdminRoute: AdminRouteWithChildren,
   AlbumsRoute: AlbumsRoute,
   AnnouncementsRoute: AnnouncementsRouteWithChildren,
   ArtistsRoute: ArtistsRouteWithChildren,
