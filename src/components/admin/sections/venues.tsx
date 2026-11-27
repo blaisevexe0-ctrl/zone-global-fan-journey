@@ -8,7 +8,8 @@ const DEFAULTS = { countries: [] as Row[], cities: [] as Row[], venues: [] as Ro
 const VENUE_FIELDS: FieldSpec[] = [
   { key: "name", label: "Venue name", required: true, placeholder: "e.g. SM Mall of Asia Arena" },
   { key: "city", label: "City", required: true },
-  { key: "country", label: "Country", required: true },
+  { key: "country", label: "Country", type: "country", required: true },
+  { key: "timezone", label: "Local timezone", type: "timezone" },
   { key: "capacity", label: "Capacity", type: "number", step: "1" },
   { key: "address", label: "Address" },
   { key: "contact", label: "Venue contact", placeholder: "Name, phone or email" },
@@ -20,6 +21,7 @@ const COLUMNS: ColumnSpec[] = [
   { key: "name", label: "Venue", render: (row) => <span className="font-medium">{String(row.name ?? "—")}</span> },
   { key: "city", label: "City" },
   { key: "country", label: "Country" },
+  { key: "timezone", label: "Timezone" },
   { key: "capacity", label: "Capacity", render: (row) => (row.capacity ? Number(row.capacity).toLocaleString() : "—") },
   { key: "status", label: "Status" },
 ];

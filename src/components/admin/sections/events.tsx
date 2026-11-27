@@ -1,18 +1,19 @@
 import { CalendarDays } from "lucide-react";
 import { EVENT_STATUS_OPTIONS, type Row } from "@/lib/admin";
-import { dateTime, money } from "@/lib/format";
+import { dateTime } from "@/lib/format";
+import { primaryTimezone } from "@/lib/countries";
 import { AdminPage, CrudPanel, Notice, Pill, type ColumnSpec, type FieldSpec } from "../ui";
 import { PublishToggle, useRows } from "./common";
 
 const FIELDS: FieldSpec[] = [
   { key: "event_name", label: "Event name", required: true, placeholder: "ZONÉ BOY Live in Manila" },
   { key: "slug", label: "URL slug", hint: "Leave blank to keep the generated slug" },
-  { key: "country", label: "Country", required: true },
-  { key: "city", label: "City", required: true },
-  { key: "venue", label: "Venue" },
+  { key: "country", label: "Country", type: "country", required: true, hint: "All 249 countries and territories are selectable." },
+  { key: "city", label: "City", required: true, hint: "Any city worldwide — add it in Countries and Cities to reuse it." },
+  { key: "venue", label: "Venue", hint: "Matching a venue in Concert Venues reuses its details." },
   { key: "event_date", label: "Event date and local time", type: "datetime", required: true },
   { key: "status", label: "Publishing status", type: "select", options: EVENT_STATUS_OPTIONS, hint: "Only published statuses appear on the public site." },
-  { key: "timezone", label: "Timezone", placeholder: "Asia/Manila" },
+  { key: "timezone", label: "Local timezone", type: "timezone", hint: "Local show time is displayed in this IANA timezone." },
   { key: "presale_start", label: "Presale opens", type: "datetime" },
   { key: "general_sale_start", label: "General sale opens", type: "datetime" },
   { key: "sale_end", label: "Sales close", type: "datetime" },
@@ -33,7 +34,7 @@ function toForm(row: Row): Row {
   return {
     ...row,
     salesControl: row.payload?.salesControl ?? "scheduled",
-    timezone: row.payload?.timezone ?? "Asia/Manila",
+    timezone: row.payload?.timezone ?? primaryTimezone(row.country),
     posterUrl: row.payload?.posterUrl ?? "",
     description: row.payload?.description ?? "",
   };
@@ -50,6 +51,10 @@ function toPayload(values: Row, row: Row | null): Row {
 export function EventsSection() {
   const tickets = useRows("ticket_types");
   const ticketRows = tickets.data ?? [];
+  const events = useRows("tour_events");
+  const eventRows = events.data ?? [];
+  const published = eventRows.filter((row) => !/^(draft|unpublished)$/i.test(String(row.status ?? ""))).length;
+  const statusCount = (status: string) => eventRows.filter((row) => String(row.status ?? "Draft") === status).length;
 
   return (
     <AdminPage
@@ -84,20 +89,18 @@ export function EventsSection() {
         )}
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {["Draft", "Upcoming", "Presale Open", "General Sale Open"].map((status) => {
-          const count = 0;
-          return (
-            <div key={status} className="rounded-xl border border-border bg-card px-4 py-3 text-sm">
-              <p className="text-[11px] uppercase tracking-wider text-muted-foreground">{status}</p>
-              <p className="mt-1 flex items-center gap-2 font-display text-xl">{count === 0 ? "—" : count}</p>
-            </div>
-          );
-        })}
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        {["Draft", "Upcoming", "Presale Open", "General Sale Open", "Sold Out"].map((status) => (
+          <div key={status} className="rounded-xl border border-border bg-card px-4 py-3 text-sm">
+            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">{status}</p>
+            <p className="mt-1 font-display text-xl tabular-nums">{statusCount(status)}</p>
+          </div>
+        ))}
       </div>
 
       <p className="flex items-center gap-2 text-xs text-muted-foreground">
-        <CalendarDays className="h-3.5 w-3.5" /> Ticket categories are priced in Ticket Management · prices display as {money(0)}.
+        <CalendarDays className="h-3.5 w-3.5" /> {eventRows.length} events · {published} published on the public World Tour page. Prices are managed in{" "}
+        <a href="/admin/tickets" className="underline decoration-dotted">Ticket Management</a>.
       </p>
     </AdminPage>
   );
