@@ -1,7 +1,7 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Menu, ShoppingBag, User, ChevronDown, LayoutDashboard } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useCart } from "@/lib/cart";
@@ -20,13 +20,45 @@ export const NAV: { label: string; to?: string; items?: { label: string; to: str
   { label: "Community", to: "/community" },
 ];
 
+// Every public section, flattened for the mobile drawer so nothing is buried
+// inside a desktop-only dropdown.
+export const MOBILE_NAV: { label: string; to?: string; items?: { label: string; to: string }[] }[] = [
+  { label: "CM Entertainment", to: "/about" },
+  { label: "About ZONÉ", to: "/zone" },
+  { label: "Artists", to: "/artists" },
+  { label: "Music", items: [{ label: "All Music", to: "/music" }, { label: "Albums", to: "/albums" }, { label: "Mini Albums", to: "/mini-albums" }, { label: "Singles", to: "/singles" }, { label: "Discography", to: "/discography" }, { label: "Music Videos", to: "/music-videos" }] },
+  { label: "News", items: [{ label: "News", to: "/news" }, { label: "Announcements", to: "/announcements" }] },
+  { label: "Tour", items: [{ label: "World Tour", to: "/world-tour" }, { label: "Events", to: "/events" }, { label: "Schedules", to: "/schedules" }, { label: "Ticketing", to: "/ticketing" }] },
+  { label: "Shop", to: "/shop" },
+  { label: "Membership", items: [{ label: "Membership", to: "/membership" }, { label: "Official Fanclub", to: "/fanclub" }] },
+  { label: "Community", to: "/community" },
+  { label: "My Account", to: "/account" },
+];
+
 export function Header() {
   const { count } = useCart();
   const user = useUser();
   const admin = useIsAdmin();
   const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   const qc = useQueryClient();
   const navigate = useNavigate();
+  const close = () => setOpen(false);
+
+  // Close the drawer on navigation (link clicks, back button, or programmatic).
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  // Open the drawer with the group containing the current page already expanded.
+  useEffect(() => {
+    if (!open) return;
+    const current = MOBILE_NAV.find((n) =>
+      n.items?.some((i) => pathname === i.to || pathname.startsWith(`${i.to}/`)),
+    );
+    setExpanded(current?.label ?? null);
+  }, [open, pathname]);
 
   async function signOut() {
     await qc.cancelQueries();
@@ -86,33 +118,71 @@ export function Header() {
           )}
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger className="rounded-md p-2 lg:hidden" aria-label="Open menu"><Menu className="h-5 w-5" /></SheetTrigger>
-            <SheetContent side="right" className="w-80 overflow-y-auto">
-              <SheetHeader><SheetTitle className="font-display tracking-[0.2em]">ZONÉ</SheetTitle></SheetHeader>
-              <nav className="flex flex-col gap-4 px-4 pb-8" aria-label="Mobile">
-                {NAV.map((n) => (
-                  <div key={n.label}>
-                    {n.to ? (
-                      <Link to={n.to} onClick={() => setOpen(false)} className="block py-1 font-display text-sm font-semibold uppercase tracking-widest">{n.label}</Link>
-                    ) : (
-                      <>
-                        <p className="py-1 text-[11px] font-semibold uppercase tracking-[0.3em] text-muted-foreground">{n.label}</p>
-                        {n.items!.map((i) => (
-                          <Link key={i.to} to={i.to} onClick={() => setOpen(false)} className="block py-1.5 pl-3 text-sm">{i.label}</Link>
-                        ))}
-                      </>
-                    )}
-                  </div>
-                ))}
-                <div className="border-t border-border pt-4">
-                  <Link to="/contact" onClick={() => setOpen(false)} className="block py-1.5 text-sm">Contact</Link>
-                  <Link to="/faq" onClick={() => setOpen(false)} className="block py-1.5 text-sm">FAQ</Link>
-                  {admin.data && <Link to="/admin" onClick={() => setOpen(false)} className="block py-1.5 text-sm">Admin dashboard</Link>}
+            <SheetContent side="right" className="flex h-full w-[88vw] max-w-sm flex-col gap-0 p-0">
+              <SheetHeader className="shrink-0 border-b border-border px-5 py-4 text-left">
+                <SheetTitle className="font-display tracking-[0.2em]">ZONÉ</SheetTitle>
+              </SheetHeader>
+              <nav className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-2 pb-[calc(1rem+env(safe-area-inset-bottom))]" aria-label="Mobile">
+                <ul className="flex flex-col">
+                  {MOBILE_NAV.map((n) => {
+                    if (n.to) {
+                      return (
+                        <li key={n.label}>
+                          <Link
+                            to={n.to}
+                            onClick={close}
+                            className="block rounded-md px-3 py-2.5 font-display text-sm font-semibold uppercase tracking-widest text-foreground hover:bg-accent"
+                            activeProps={{ className: "text-chrome" }}
+                            activeOptions={{ exact: n.to === "/" }}
+                          >
+                            {n.label}
+                          </Link>
+                        </li>
+                      );
+                    }
+                    const isOpen = expanded === n.label;
+                    return (
+                      <li key={n.label}>
+                        <button
+                          type="button"
+                          onClick={() => setExpanded(isOpen ? null : n.label)}
+                          aria-expanded={isOpen}
+                          aria-controls={`mobile-group-${n.label.replace(/\s+/g, "-").toLowerCase()}`}
+                          className="flex w-full items-center justify-between gap-2 rounded-md px-3 py-2.5 text-left font-display text-sm font-semibold uppercase tracking-widest text-foreground hover:bg-accent"
+                        >
+                          <span>{n.label}</span>
+                          <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${isOpen ? "rotate-180" : ""}`} />
+                        </button>
+                        {isOpen && (
+                          <ul id={`mobile-group-${n.label.replace(/\s+/g, "-").toLowerCase()}`} className="mb-1 ml-4 border-l border-border/70 pl-2">
+                            {n.items!.map((i) => (
+                              <li key={i.to}>
+                                <Link
+                                  to={i.to}
+                                  onClick={close}
+                                  className="block rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+                                  activeProps={{ className: "text-foreground" }}
+                                >
+                                  {i.label}
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+                <div className="mt-3 border-t border-border pt-3">
+                  <Link to="/contact" onClick={close} className="block rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground">Contact</Link>
+                  <Link to="/faq" onClick={close} className="block rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground">FAQ</Link>
+                  {admin.data && <Link to="/admin" onClick={close} className="block rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground">Admin dashboard</Link>}
                   {user.data ? (
-                    <Link to="/account" onClick={() => setOpen(false)} className="block py-1.5 text-sm">My account</Link>
+                    <Link to="/account" onClick={close} className="block rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground">My account</Link>
                   ) : (
                     <>
-                      <Link to="/auth" onClick={() => setOpen(false)} className="block py-1.5 text-sm">Sign in</Link>
-                      <Link to="/auth" search={{ mode: "up" }} onClick={() => setOpen(false)} className="block py-1.5 text-sm">Create account</Link>
+                      <Link to="/auth" onClick={close} className="block rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground">Sign in</Link>
+                      <Link to="/auth" search={{ mode: "up" }} onClick={close} className="block rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground">Create account</Link>
                     </>
                   )}
                 </div>
