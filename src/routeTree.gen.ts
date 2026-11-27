@@ -41,6 +41,7 @@ import { Route as ZoneRouteImport } from './routes/zone'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminAccountRouteImport } from './routes/admin/account'
 import { Route as AdminAnnouncementsRouteImport } from './routes/admin/announcements'
+import { Route as AdminArtistsRouteImport } from './routes/admin/artists'
 import { Route as AdminContentRouteImport } from './routes/admin/content'
 import { Route as AdminCustomersRouteImport } from './routes/admin/customers'
 import { Route as AdminDigitalRouteImport } from './routes/admin/digital'
@@ -222,6 +223,11 @@ const AdminAnnouncementsRoute = AdminAnnouncementsRouteImport.update({
   path: '/announcements',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminArtistsRoute = AdminArtistsRouteImport.update({
+  id: '/artists',
+  path: '/artists',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminContentRoute = AdminContentRouteImport.update({
   id: '/content',
   path: '/content',
@@ -355,6 +361,7 @@ export interface FileRoutesByFullPath {
   '/zone': typeof ZoneRoute
   '/admin/account': typeof AdminAccountRoute
   '/admin/announcements': typeof AdminAnnouncementsRoute
+  '/admin/artists': typeof AdminArtistsRoute
   '/admin/content': typeof AdminContentRoute
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/digital': typeof AdminDigitalRoute
@@ -408,6 +415,7 @@ export interface FileRoutesByTo {
   '/zone': typeof ZoneRoute
   '/admin/account': typeof AdminAccountRoute
   '/admin/announcements': typeof AdminAnnouncementsRoute
+  '/admin/artists': typeof AdminArtistsRoute
   '/admin/content': typeof AdminContentRoute
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/digital': typeof AdminDigitalRoute
@@ -463,6 +471,7 @@ export interface FileRoutesById {
   '/zone': typeof ZoneRoute
   '/admin/account': typeof AdminAccountRoute
   '/admin/announcements': typeof AdminAnnouncementsRoute
+  '/admin/artists': typeof AdminArtistsRoute
   '/admin/content': typeof AdminContentRoute
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/digital': typeof AdminDigitalRoute
@@ -519,6 +528,7 @@ export interface FileRouteTypes {
     | '/zone'
     | '/admin/account'
     | '/admin/announcements'
+    | '/admin/artists'
     | '/admin/content'
     | '/admin/customers'
     | '/admin/digital'
@@ -572,6 +582,7 @@ export interface FileRouteTypes {
     | '/zone'
     | '/admin/account'
     | '/admin/announcements'
+    | '/admin/artists'
     | '/admin/content'
     | '/admin/customers'
     | '/admin/digital'
@@ -626,6 +637,7 @@ export interface FileRouteTypes {
     | '/zone'
     | '/admin/account'
     | '/admin/announcements'
+    | '/admin/artists'
     | '/admin/content'
     | '/admin/customers'
     | '/admin/digital'
@@ -909,6 +921,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAnnouncementsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/artists': {
+      id: '/admin/artists'
+      path: '/artists'
+      fullPath: '/admin/artists'
+      preLoaderRoute: typeof AdminArtistsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/content': {
       id: '/admin/content'
       path: '/content'
@@ -1055,6 +1074,7 @@ declare module '@tanstack/react-router' {
 interface AdminRouteChildren {
   AdminAccountRoute: typeof AdminAccountRoute
   AdminAnnouncementsRoute: typeof AdminAnnouncementsRoute
+  AdminArtistsRoute: typeof AdminArtistsRoute
   AdminContentRoute: typeof AdminContentRoute
   AdminCustomersRoute: typeof AdminCustomersRoute
   AdminDigitalRoute: typeof AdminDigitalRoute
@@ -1076,6 +1096,7 @@ interface AdminRouteChildren {
 const AdminRouteChildren: AdminRouteChildren = {
   AdminAccountRoute: AdminAccountRoute,
   AdminAnnouncementsRoute: AdminAnnouncementsRoute,
+  AdminArtistsRoute: AdminArtistsRoute,
   AdminContentRoute: AdminContentRoute,
   AdminCustomersRoute: AdminCustomersRoute,
   AdminDigitalRoute: AdminDigitalRoute,
