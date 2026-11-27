@@ -1,0 +1,4 @@
+REVOKE EXECUTE ON FUNCTION public.zone_reserve(uuid,uuid,integer,jsonb,text,text), public.zone_release_hold(uuid), public.zone_set_sales(uuid,text,timestamptz,timestamptz),
+  public.zone_create_product_order(jsonb,jsonb), public.zone_cancel_product_order(text), public.zone_review_membership(uuid,boolean,text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.zone_reserve(uuid,uuid,integer,jsonb,text,text), public.zone_release_hold(uuid), public.zone_set_sales(uuid,text,timestamptz,timestamptz),
+  public.zone_create_product_order(jsonb,jsonb), public.zone_cancel_product_order(text), public.zone_review_membership(uuid,boolean,text) TO authenticated;
