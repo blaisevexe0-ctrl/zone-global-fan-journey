@@ -54,8 +54,14 @@ export function SettingsSection() {
   }
 
   async function changePassword() {
-    if (password.length < 8) return toast.error("Use at least 8 characters.");
-    if (password !== confirm) return toast.error("Passwords do not match.");
+    if (password.length < 8) {
+      toast.error("Use at least 8 characters.");
+      return;
+    }
+    if (password !== confirm) {
+      toast.error("Passwords do not match.");
+      return;
+    }
     setSavingPassword(true);
     try {
       const { error } = await supabase.auth.updateUser({ password });

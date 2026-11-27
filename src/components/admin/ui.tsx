@@ -187,7 +187,7 @@ export function Button({
   );
 }
 
-export function Modal({ open, title, description, onClose, children }: { open: boolean; title: string; description?: string; onClose: () => void; children: ReactNode }) {
+export function Modal({ open, title, description, onClose, children }: { open: boolean; title: string; description?: string | undefined; onClose: () => void; children: ReactNode }) {
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/70 p-4 py-10 backdrop-blur-sm">
@@ -209,7 +209,7 @@ export function Modal({ open, title, description, onClose, children }: { open: b
 
 /* ----------------------------------- form ---------------------------------- */
 
-export type FieldType = "text" | "textarea" | "number" | "date" | "datetime" | "select" | "toggle" | "image" | "tags" | "lines" | "email";
+export type FieldType = "text" | "textarea" | "number" | "date" | "datetime" | "select" | "toggle" | "checkbox" | "image" | "tags" | "lines" | "email";
 
 export interface FieldSpec {
   key: string;
@@ -227,6 +227,7 @@ function initialValue(field: FieldSpec, initial: Row): any {
   const raw = initial[field.key];
   switch (field.type) {
     case "toggle":
+    case "checkbox":
       return Boolean(raw);
     case "tags":
       return Array.isArray(raw) ? raw.join(", ") : raw ?? "";
@@ -250,6 +251,7 @@ function serialize(fields: FieldSpec[], values: Row): Row {
         out[field.key] = value === "" || value == null ? null : Number(value);
         break;
       case "toggle":
+      case "checkbox":
         out[field.key] = Boolean(value);
         break;
       case "tags":
@@ -332,7 +334,7 @@ export function RecordForm({
   const [error, setError] = useState<string | null>(null);
 
   function set(key: string, value: unknown) {
-    setValues((prev) => ({ ...prev, [key]: value }));
+    setValues((prev: Row) => ({ ...prev, [key]: value }));
   }
 
   async function submit(event: FormEvent) {
@@ -369,7 +371,7 @@ export function RecordForm({
               <textarea rows={5} value={values[field.key]} onChange={(event) => set(field.key, event.target.value)} placeholder={field.placeholder ?? "One item per line"} className={inputClass} />
             )}
             {field.type === "select" && <Select value={values[field.key]} onChange={(value) => set(field.key, value)} options={field.options ?? []} placeholder={field.placeholder} />}
-            {field.type === "toggle" && (
+            {(field.type === "toggle" || field.type === "checkbox") && (
               <button
                 type="button"
                 onClick={() => set(field.key, !values[field.key])}
@@ -383,7 +385,7 @@ export function RecordForm({
               </button>
             )}
             {field.type === "image" && <ImageField value={values[field.key]} onChange={(url) => set(field.key, url)} />}
-            {!["textarea", "lines", "select", "toggle", "image"].includes(field.type ?? "text") && (
+            {!["textarea", "lines", "select", "toggle", "checkbox", "image"].includes(field.type ?? "text") && (
               <TextInput
                 type={field.type === "number" ? "number" : field.type === "date" ? "date" : field.type === "datetime" ? "datetime-local" : field.type === "email" ? "email" : "text"}
                 step={field.step}
