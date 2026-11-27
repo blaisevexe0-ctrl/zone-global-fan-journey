@@ -21,8 +21,8 @@ function CommunityPage() {
 
   useEffect(() => {
     let alive = true;
-    void sb.auth.getUser().then(({ data }) => {
-      if (alive) setUserId(data.user?.id ?? null);
+    void sb.auth.getUser().then((res: { data: { user: { id: string } | null } }) => {
+      if (alive) setUserId(res.data.user?.id ?? null);
     });
     return () => {
       alive = false;
