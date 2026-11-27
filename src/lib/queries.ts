@@ -23,6 +23,10 @@ export const eventQuery = (id: string) => queryOptions({
     return { ev, types };
   },
 });
+export const ticketTypesQuery = queryOptions({
+  queryKey: ["ticket-types"],
+  queryFn: () => q(sb.from("ticket_types").select("*").order("price", { ascending: true })),
+});
 export const announcementsQuery = queryOptions({
   queryKey: ["announcements"],
   queryFn: () => q(sb.from("Announcement").select("*").eq("Status", "Published").order("published_at", { ascending: false, nullsFirst: false })),
