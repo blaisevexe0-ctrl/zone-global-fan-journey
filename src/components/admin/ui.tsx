@@ -17,9 +17,9 @@ export function AdminPage({
   actions,
   children,
 }: {
-  eyebrow?: string;
+  eyebrow?: string | undefined;
   title: string;
-  description?: string;
+  description?: string | undefined;
   actions?: ReactNode;
   children: ReactNode;
 }) {
@@ -38,7 +38,7 @@ export function AdminPage({
   );
 }
 
-export function Panel({ title, description, actions, children, className }: { title?: string; description?: string; actions?: ReactNode; children: ReactNode; className?: string }) {
+export function Panel({ title, description, actions, children, className }: { title?: string | undefined; description?: string | undefined; actions?: ReactNode; children: ReactNode; className?: string | undefined }) {
   return (
     <section className={cn("rounded-xl border border-border bg-card/70", className)}>
       {(title || actions) && (
@@ -133,7 +133,7 @@ export function TextInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={cn(inputClass, props.className)} />;
 }
 
-export function Select({ value, onChange, options, placeholder }: { value: string; onChange: (value: string) => void; options: string[] | { value: string; label: string }[]; placeholder?: string }) {
+export function Select({ value, onChange, options, placeholder }: { value: string; onChange: (value: string) => void; options: string[] | { value: string; label: string }[]; placeholder?: string | undefined }) {
   const list = options.map((option) => (typeof option === "string" ? { value: option, label: option } : option));
   return (
     <select value={value} onChange={(event) => onChange(event.target.value)} className={inputClass}>
@@ -318,7 +318,7 @@ export function RecordForm({
   onCancel,
 }: {
   fields: FieldSpec[];
-  initial?: Row;
+  initial?: Row | undefined;
   submitLabel?: string;
   onSubmit: (values: Row) => Promise<void>;
   onCancel: () => void;
@@ -416,23 +416,25 @@ export interface ColumnSpec {
 
 export interface CrudPanelProps {
   table: string;
-  title?: string;
-  description?: string;
-  order?: OrderSpec;
+  title?: string | undefined;
+  description?: string | undefined;
+  order?: OrderSpec | undefined;
   columns: ColumnSpec[];
   fields: FieldSpec[];
   searchKeys: string[];
-  filters?: { key: string; label: string; options: string[] }[];
-  defaults?: Row;
-  toForm?: (row: Row) => Row;
-  toPayload?: (values: Row, row: Row | null) => Row;
-  createLabel?: string;
-  canCreate?: boolean;
-  canDelete?: boolean;
-  emptyLabel?: string;
-  rowActions?: (row: Row, helpers: { refresh: () => Promise<void> }) => ReactNode;
-  onChanged?: () => void;
+  filters?: { key: string; label: string; options: string[] }[] | undefined;
+  defaults?: Row | undefined;
+  toForm?: ((row: Row) => Row) | undefined;
+  toPayload?: ((values: Row, row: Row | null) => Row) | undefined;
+  createLabel?: string | undefined;
+  canCreate?: boolean | undefined;
+  canDelete?: boolean | undefined;
+  emptyLabel?: string | undefined;
+  rowActions?: ((row: Row, helpers: { refresh: () => Promise<void> }) => ReactNode) | undefined;
+  onChanged?: (() => void) | undefined;
   headerActions?: ReactNode;
+  /** Extra react-query keys (for example public catalogue caches) to refresh after a change. */
+  invalidateKeys?: string[] | undefined;
 }
 
 export function CrudPanel({

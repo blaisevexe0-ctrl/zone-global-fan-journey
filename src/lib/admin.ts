@@ -2,8 +2,11 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { sb } from "./db";
 
-/** Generic row shape for admin CRUD on tables outside the generated types. */
-export type Row = Record<string, any>;
+/** Generic row shape for admin CRUD on tables outside the generated types.
+ * Typed as `any` on purpose: PostgREST rows are dynamic and strict index-signature
+ * access would force bracket notation everywhere in the dashboard. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type Row = any;
 
 /** site_settings keys used by the dashboard. Everything here is admin-editable. */
 export const ADMIN_KEYS = {
