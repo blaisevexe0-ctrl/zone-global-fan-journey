@@ -24,7 +24,17 @@ export function initials(name?: string | null, email?: string | null) {
     .join("");
 }
 
-export function Avatar({ name, email, url, size = 44 }: { name?: string | null; email?: string | null; url?: string | null; size?: number }) {
+export function Avatar({
+  name,
+  email,
+  url,
+  size = 44,
+}: {
+  name?: string | null | undefined;
+  email?: string | null | undefined;
+  url?: string | null | undefined;
+  size?: number;
+}) {
   return (
     <span
       className="relative flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-primary/15 font-display font-bold uppercase text-primary"
