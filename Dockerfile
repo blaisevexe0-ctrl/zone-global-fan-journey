@@ -5,10 +5,10 @@ FROM node:26-alpine AS build
 RUN apk upgrade --no-cache
 WORKDIR /app
 ENV NITRO_PRESET=node-server
-COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund
+# No .dockerignore support here, so host node_modules/.output are removed and
+# dependencies are reinstalled from the committed lockfile (musl, not glibc).
 COPY . .
-RUN npm run build
+RUN rm -rf node_modules .output && npm ci --no-audit --no-fund && npm run build
 
 FROM node:26-alpine
 # The date keys the build cache so this layer installs today's OS fixes; AppJet keeps it current on deploy.
