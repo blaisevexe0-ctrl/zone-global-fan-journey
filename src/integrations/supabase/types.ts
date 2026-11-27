@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      activity_logs: {
+        Row: {
+          action: string
+          created_at: string
+          detail: Json
+          id: string
+          user_id: string | null
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          detail?: Json
+          id?: string
+          user_id?: string | null
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          detail?: Json
+          id?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       Announcement: {
         Row: {
           category: string | null
@@ -67,33 +91,57 @@ export type Database = {
       }
       artists: {
         Row: {
+          birthday: string | null
           cover_image: string | null
           created_at: string
           debut_date: string | null
           description: string | null
+          gallery: Json
           id: number
+          kind: string
           name: string | null
+          position: string | null
           profile_image: string | null
+          slug: string | null
+          socials: Json
+          sort_order: number
+          stage_name: string | null
           Status: string | null
         }
         Insert: {
+          birthday?: string | null
           cover_image?: string | null
           created_at?: string
           debut_date?: string | null
           description?: string | null
+          gallery?: Json
           id?: number
+          kind?: string
           name?: string | null
+          position?: string | null
           profile_image?: string | null
+          slug?: string | null
+          socials?: Json
+          sort_order?: number
+          stage_name?: string | null
           Status?: string | null
         }
         Update: {
+          birthday?: string | null
           cover_image?: string | null
           created_at?: string
           debut_date?: string | null
           description?: string | null
+          gallery?: Json
           id?: number
+          kind?: string
           name?: string | null
+          position?: string | null
           profile_image?: string | null
+          slug?: string | null
+          socials?: Json
+          sort_order?: number
+          stage_name?: string | null
           Status?: string | null
         }
         Relationships: []
@@ -103,6 +151,7 @@ export type Database = {
           content: string
           created_at: string | null
           id: string
+          parent_id: string | null
           post_id: string | null
           user_id: string | null
         }
@@ -110,6 +159,7 @@ export type Database = {
           content: string
           created_at?: string | null
           id?: string
+          parent_id?: string | null
           post_id?: string | null
           user_id?: string | null
         }
@@ -117,6 +167,7 @@ export type Database = {
           content?: string
           created_at?: string | null
           id?: string
+          parent_id?: string | null
           post_id?: string | null
           user_id?: string | null
         }
@@ -129,6 +180,75 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      contact_messages: {
+        Row: {
+          admin_response: string | null
+          created_at: string
+          email: string
+          id: string
+          message: string
+          name: string
+          status: string
+          topic: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          admin_response?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          message: string
+          name: string
+          status?: string
+          topic?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          admin_response?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          message?: string
+          name?: string
+          status?: string
+          topic?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      content_reports: {
+        Row: {
+          comment_id: string | null
+          created_at: string
+          id: string
+          post_id: string | null
+          reason: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          comment_id?: string | null
+          created_at?: string
+          id?: string
+          post_id?: string | null
+          reason: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          comment_id?: string | null
+          created_at?: string
+          id?: string
+          post_id?: string | null
+          reason?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       event_staff: {
         Row: {
@@ -190,6 +310,101 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      membership_applications: {
+        Row: {
+          admin_note: string | null
+          birth_year: string | null
+          country: string | null
+          created_at: string
+          full_name: string
+          id: string
+          member_code: string | null
+          note: string | null
+          plan_id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          admin_note?: string | null
+          birth_year?: string | null
+          country?: string | null
+          created_at?: string
+          full_name: string
+          id?: string
+          member_code?: string | null
+          note?: string | null
+          plan_id: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          admin_note?: string | null
+          birth_year?: string | null
+          country?: string | null
+          created_at?: string
+          full_name?: string
+          id?: string
+          member_code?: string | null
+          note?: string | null
+          plan_id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "membership_applications_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "membership_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      membership_plans: {
+        Row: {
+          active: boolean
+          benefits: Json
+          created_at: string
+          currency: string
+          description: string | null
+          duration_days: number
+          id: string
+          name: string
+          price: number
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          benefits?: Json
+          created_at?: string
+          currency?: string
+          description?: string | null
+          duration_days?: number
+          id?: string
+          name: string
+          price?: number
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          benefits?: Json
+          created_at?: string
+          currency?: string
+          description?: string | null
+          duration_days?: number
+          id?: string
+          name?: string
+          price?: number
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
       }
       memberships: {
         Row: {
@@ -279,6 +494,8 @@ export type Database = {
           created_at: string | null
           id: string
           image_url: string | null
+          status: string
+          user_id: string | null
         }
         Insert: {
           artist_id?: number | null
@@ -286,6 +503,8 @@ export type Database = {
           created_at?: string | null
           id?: string
           image_url?: string | null
+          status?: string
+          user_id?: string | null
         }
         Update: {
           artist_id?: number | null
@@ -293,6 +512,8 @@ export type Database = {
           created_at?: string | null
           id?: string
           image_url?: string | null
+          status?: string
+          user_id?: string | null
         }
         Relationships: [
           {
@@ -308,35 +529,56 @@ export type Database = {
         Row: {
           created_at: string | null
           id: string
+          order_ref: string | null
           payment_method: string | null
           payment_reference: string | null
+          payment_status: string
           product_id: string | null
           quantity: number
+          shipping: Json
           status: string | null
           total_amount: number
+          tracking_number: string | null
+          unit_price: number | null
+          updated_at: string
           user_id: string | null
+          variant: string | null
         }
         Insert: {
           created_at?: string | null
           id?: string
+          order_ref?: string | null
           payment_method?: string | null
           payment_reference?: string | null
+          payment_status?: string
           product_id?: string | null
           quantity?: number
+          shipping?: Json
           status?: string | null
           total_amount: number
+          tracking_number?: string | null
+          unit_price?: number | null
+          updated_at?: string
           user_id?: string | null
+          variant?: string | null
         }
         Update: {
           created_at?: string | null
           id?: string
+          order_ref?: string | null
           payment_method?: string | null
           payment_reference?: string | null
+          payment_status?: string
           product_id?: string | null
           quantity?: number
+          shipping?: Json
           status?: string | null
           total_amount?: number
+          tracking_number?: string | null
+          unit_price?: number | null
+          updated_at?: string
           user_id?: string | null
+          variant?: string | null
         }
         Relationships: [
           {
@@ -352,35 +594,50 @@ export type Database = {
         Row: {
           category: string | null
           created_at: string | null
+          currency: string
           description: string | null
+          gallery: Json
           id: string
           image_url: string | null
           name: string
           price: number
+          published: boolean
           status: string | null
           stock: number | null
+          updated_at: string
+          variants: Json
         }
         Insert: {
           category?: string | null
           created_at?: string | null
+          currency?: string
           description?: string | null
+          gallery?: Json
           id?: string
           image_url?: string | null
           name: string
           price: number
+          published?: boolean
           status?: string | null
           stock?: number | null
+          updated_at?: string
+          variants?: Json
         }
         Update: {
           category?: string | null
           created_at?: string | null
+          currency?: string
           description?: string | null
+          gallery?: Json
           id?: string
           image_url?: string | null
           name?: string
           price?: number
+          published?: boolean
           status?: string | null
           stock?: number | null
+          updated_at?: string
+          variants?: Json
         }
         Relationships: []
       }
@@ -408,6 +665,93 @@ export type Database = {
           id?: string
           role?: string | null
           username?: string | null
+        }
+        Relationships: []
+      }
+      refund_requests: {
+        Row: {
+          admin_note: string | null
+          created_at: string
+          id: string
+          order_ref: string
+          order_type: string
+          reason: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          admin_note?: string | null
+          created_at?: string
+          id?: string
+          order_ref: string
+          order_type: string
+          reason: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          admin_note?: string | null
+          created_at?: string
+          id?: string
+          order_ref?: string
+          order_type?: string
+          reason?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      releases: {
+        Row: {
+          artist_id: number | null
+          cover_url: string | null
+          created_at: string
+          credits: string | null
+          description: string | null
+          id: string
+          mv_url: string | null
+          release_date: string | null
+          release_type: string
+          status: string
+          streaming_links: Json
+          title: string
+          tracklist: Json
+          updated_at: string
+        }
+        Insert: {
+          artist_id?: number | null
+          cover_url?: string | null
+          created_at?: string
+          credits?: string | null
+          description?: string | null
+          id?: string
+          mv_url?: string | null
+          release_date?: string | null
+          release_type?: string
+          status?: string
+          streaming_links?: Json
+          title: string
+          tracklist?: Json
+          updated_at?: string
+        }
+        Update: {
+          artist_id?: number | null
+          cover_url?: string | null
+          created_at?: string
+          credits?: string | null
+          description?: string | null
+          id?: string
+          mv_url?: string | null
+          release_date?: string | null
+          release_type?: string
+          status?: string
+          streaming_links?: Json
+          title?: string
+          tracklist?: Json
+          updated_at?: string
         }
         Relationships: []
       }
@@ -477,6 +821,53 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      saved_events: {
+        Row: {
+          created_at: string
+          event_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          event_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_events_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "tour_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      site_settings: {
+        Row: {
+          created_at: string
+          key: string
+          payload: Json
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          key: string
+          payload?: Json
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          key?: string
+          payload?: Json
+          updated_at?: string
+        }
+        Relationships: []
       }
       ticket_orders: {
         Row: {
@@ -725,6 +1116,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      is_admin: { Args: never; Returns: boolean }
       ticketing_action: { Args: { action: string; args: Json }; Returns: Json }
       ticketing_admin: { Args: never; Returns: boolean }
       ticketing_notify: {
@@ -733,6 +1125,36 @@ export type Database = {
       }
       ticketing_snapshot: { Args: never; Returns: Json }
       ticketing_staff: { Args: { e: string }; Returns: boolean }
+      zone_cancel_product_order: { Args: { p_ref: string }; Returns: undefined }
+      zone_create_product_order: {
+        Args: { p_items: Json; p_shipping: Json }
+        Returns: Json
+      }
+      zone_release_hold: { Args: { p_hold: string }; Returns: undefined }
+      zone_reserve: {
+        Args: {
+          p_category: string
+          p_code: string
+          p_event: string
+          p_qty: number
+          p_sale_type: string
+          p_seats: Json
+        }
+        Returns: Json
+      }
+      zone_review_membership: {
+        Args: { p_app: string; p_approve: boolean; p_note: string }
+        Returns: undefined
+      }
+      zone_set_sales: {
+        Args: {
+          p_close: string
+          p_event: string
+          p_mode: string
+          p_open: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
