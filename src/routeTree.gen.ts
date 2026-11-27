@@ -10,33 +10,269 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as AlbumsRouteImport } from './routes/albums'
+import { Route as AnnouncementsRouteImport } from './routes/announcements'
+import { Route as ArtistsRouteImport } from './routes/artists'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as DiscographyRouteImport } from './routes/discography'
+import { Route as FaqRouteImport } from './routes/faq'
+import { Route as MiniAlbumsRouteImport } from './routes/mini-albums'
+import { Route as MusicRouteImport } from './routes/music'
+import { Route as MusicVideosRouteImport } from './routes/music-videos'
+import { Route as NewsRouteImport } from './routes/news'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as SinglesRouteImport } from './routes/singles'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as ZoneRouteImport } from './routes/zone'
+import { Route as AnnouncementsIdRouteImport } from './routes/announcements.$id'
+import { Route as ArtistsIdRouteImport } from './routes/artists.$id'
+import { Route as ReleasesIdRouteImport } from './routes/releases.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AlbumsRoute = AlbumsRouteImport.update({
+  id: '/albums',
+  path: '/albums',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AnnouncementsRoute = AnnouncementsRouteImport.update({
+  id: '/announcements',
+  path: '/announcements',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArtistsRoute = ArtistsRouteImport.update({
+  id: '/artists',
+  path: '/artists',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiscographyRoute = DiscographyRouteImport.update({
+  id: '/discography',
+  path: '/discography',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MiniAlbumsRoute = MiniAlbumsRouteImport.update({
+  id: '/mini-albums',
+  path: '/mini-albums',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MusicRoute = MusicRouteImport.update({
+  id: '/music',
+  path: '/music',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MusicVideosRoute = MusicVideosRouteImport.update({
+  id: '/music-videos',
+  path: '/music-videos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewsRoute = NewsRouteImport.update({
+  id: '/news',
+  path: '/news',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SinglesRoute = SinglesRouteImport.update({
+  id: '/singles',
+  path: '/singles',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ZoneRoute = ZoneRouteImport.update({
+  id: '/zone',
+  path: '/zone',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AnnouncementsIdRoute = AnnouncementsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AnnouncementsRoute,
+} as any)
+const ArtistsIdRoute = ArtistsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ArtistsRoute,
+} as any)
+const ReleasesIdRoute = ReleasesIdRouteImport.update({
+  id: '/releases/$id',
+  path: '/releases/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/albums': typeof AlbumsRoute
+  '/announcements': typeof AnnouncementsRouteWithChildren
+  '/artists': typeof ArtistsRouteWithChildren
+  '/contact': typeof ContactRoute
+  '/discography': typeof DiscographyRoute
+  '/faq': typeof FaqRoute
+  '/mini-albums': typeof MiniAlbumsRoute
+  '/music': typeof MusicRoute
+  '/music-videos': typeof MusicVideosRoute
+  '/news': typeof NewsRoute
+  '/privacy': typeof PrivacyRoute
+  '/singles': typeof SinglesRoute
+  '/terms': typeof TermsRoute
+  '/zone': typeof ZoneRoute
+  '/announcements/$id': typeof AnnouncementsIdRoute
+  '/artists/$id': typeof ArtistsIdRoute
+  '/releases/$id': typeof ReleasesIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/albums': typeof AlbumsRoute
+  '/announcements': typeof AnnouncementsRouteWithChildren
+  '/artists': typeof ArtistsRouteWithChildren
+  '/contact': typeof ContactRoute
+  '/discography': typeof DiscographyRoute
+  '/faq': typeof FaqRoute
+  '/mini-albums': typeof MiniAlbumsRoute
+  '/music': typeof MusicRoute
+  '/music-videos': typeof MusicVideosRoute
+  '/news': typeof NewsRoute
+  '/privacy': typeof PrivacyRoute
+  '/singles': typeof SinglesRoute
+  '/terms': typeof TermsRoute
+  '/zone': typeof ZoneRoute
+  '/announcements/$id': typeof AnnouncementsIdRoute
+  '/artists/$id': typeof ArtistsIdRoute
+  '/releases/$id': typeof ReleasesIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/albums': typeof AlbumsRoute
+  '/announcements': typeof AnnouncementsRouteWithChildren
+  '/artists': typeof ArtistsRouteWithChildren
+  '/contact': typeof ContactRoute
+  '/discography': typeof DiscographyRoute
+  '/faq': typeof FaqRoute
+  '/mini-albums': typeof MiniAlbumsRoute
+  '/music': typeof MusicRoute
+  '/music-videos': typeof MusicVideosRoute
+  '/news': typeof NewsRoute
+  '/privacy': typeof PrivacyRoute
+  '/singles': typeof SinglesRoute
+  '/terms': typeof TermsRoute
+  '/zone': typeof ZoneRoute
+  '/announcements/$id': typeof AnnouncementsIdRoute
+  '/artists/$id': typeof ArtistsIdRoute
+  '/releases/$id': typeof ReleasesIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/albums'
+    | '/announcements'
+    | '/artists'
+    | '/contact'
+    | '/discography'
+    | '/faq'
+    | '/mini-albums'
+    | '/music'
+    | '/music-videos'
+    | '/news'
+    | '/privacy'
+    | '/singles'
+    | '/terms'
+    | '/zone'
+    | '/announcements/$id'
+    | '/artists/$id'
+    | '/releases/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/about'
+    | '/albums'
+    | '/announcements'
+    | '/artists'
+    | '/contact'
+    | '/discography'
+    | '/faq'
+    | '/mini-albums'
+    | '/music'
+    | '/music-videos'
+    | '/news'
+    | '/privacy'
+    | '/singles'
+    | '/terms'
+    | '/zone'
+    | '/announcements/$id'
+    | '/artists/$id'
+    | '/releases/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/albums'
+    | '/announcements'
+    | '/artists'
+    | '/contact'
+    | '/discography'
+    | '/faq'
+    | '/mini-albums'
+    | '/music'
+    | '/music-videos'
+    | '/news'
+    | '/privacy'
+    | '/singles'
+    | '/terms'
+    | '/zone'
+    | '/announcements/$id'
+    | '/artists/$id'
+    | '/releases/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
+  AlbumsRoute: typeof AlbumsRoute
+  AnnouncementsRoute: typeof AnnouncementsRouteWithChildren
+  ArtistsRoute: typeof ArtistsRouteWithChildren
+  ContactRoute: typeof ContactRoute
+  DiscographyRoute: typeof DiscographyRoute
+  FaqRoute: typeof FaqRoute
+  MiniAlbumsRoute: typeof MiniAlbumsRoute
+  MusicRoute: typeof MusicRoute
+  MusicVideosRoute: typeof MusicVideosRoute
+  NewsRoute: typeof NewsRoute
+  PrivacyRoute: typeof PrivacyRoute
+  SinglesRoute: typeof SinglesRoute
+  TermsRoute: typeof TermsRoute
+  ZoneRoute: typeof ZoneRoute
+  ReleasesIdRoute: typeof ReleasesIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +284,176 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/albums': {
+      id: '/albums'
+      path: '/albums'
+      fullPath: '/albums'
+      preLoaderRoute: typeof AlbumsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/announcements': {
+      id: '/announcements'
+      path: '/announcements'
+      fullPath: '/announcements'
+      preLoaderRoute: typeof AnnouncementsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/artists': {
+      id: '/artists'
+      path: '/artists'
+      fullPath: '/artists'
+      preLoaderRoute: typeof ArtistsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/discography': {
+      id: '/discography'
+      path: '/discography'
+      fullPath: '/discography'
+      preLoaderRoute: typeof DiscographyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mini-albums': {
+      id: '/mini-albums'
+      path: '/mini-albums'
+      fullPath: '/mini-albums'
+      preLoaderRoute: typeof MiniAlbumsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/music': {
+      id: '/music'
+      path: '/music'
+      fullPath: '/music'
+      preLoaderRoute: typeof MusicRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/music-videos': {
+      id: '/music-videos'
+      path: '/music-videos'
+      fullPath: '/music-videos'
+      preLoaderRoute: typeof MusicVideosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/news': {
+      id: '/news'
+      path: '/news'
+      fullPath: '/news'
+      preLoaderRoute: typeof NewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/singles': {
+      id: '/singles'
+      path: '/singles'
+      fullPath: '/singles'
+      preLoaderRoute: typeof SinglesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/zone': {
+      id: '/zone'
+      path: '/zone'
+      fullPath: '/zone'
+      preLoaderRoute: typeof ZoneRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/announcements/$id': {
+      id: '/announcements/$id'
+      path: '/$id'
+      fullPath: '/announcements/$id'
+      preLoaderRoute: typeof AnnouncementsIdRouteImport
+      parentRoute: typeof AnnouncementsRoute
+    }
+    '/artists/$id': {
+      id: '/artists/$id'
+      path: '/$id'
+      fullPath: '/artists/$id'
+      preLoaderRoute: typeof ArtistsIdRouteImport
+      parentRoute: typeof ArtistsRoute
+    }
+    '/releases/$id': {
+      id: '/releases/$id'
+      path: '/releases/$id'
+      fullPath: '/releases/$id'
+      preLoaderRoute: typeof ReleasesIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
+interface AnnouncementsRouteChildren {
+  AnnouncementsIdRoute: typeof AnnouncementsIdRoute
+}
+
+const AnnouncementsRouteChildren: AnnouncementsRouteChildren = {
+  AnnouncementsIdRoute: AnnouncementsIdRoute,
+}
+
+const AnnouncementsRouteWithChildren = AnnouncementsRoute._addFileChildren(
+  AnnouncementsRouteChildren,
+)
+
+interface ArtistsRouteChildren {
+  ArtistsIdRoute: typeof ArtistsIdRoute
+}
+
+const ArtistsRouteChildren: ArtistsRouteChildren = {
+  ArtistsIdRoute: ArtistsIdRoute,
+}
+
+const ArtistsRouteWithChildren =
+  ArtistsRoute._addFileChildren(ArtistsRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  AlbumsRoute: AlbumsRoute,
+  AnnouncementsRoute: AnnouncementsRouteWithChildren,
+  ArtistsRoute: ArtistsRouteWithChildren,
+  ContactRoute: ContactRoute,
+  DiscographyRoute: DiscographyRoute,
+  FaqRoute: FaqRoute,
+  MiniAlbumsRoute: MiniAlbumsRoute,
+  MusicRoute: MusicRoute,
+  MusicVideosRoute: MusicVideosRoute,
+  NewsRoute: NewsRoute,
+  PrivacyRoute: PrivacyRoute,
+  SinglesRoute: SinglesRoute,
+  TermsRoute: TermsRoute,
+  ZoneRoute: ZoneRoute,
+  ReleasesIdRoute: ReleasesIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

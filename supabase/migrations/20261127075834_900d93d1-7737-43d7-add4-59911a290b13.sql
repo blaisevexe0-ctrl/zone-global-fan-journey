@@ -1,0 +1,1 @@
+CREATE POLICY media_admin_all ON storage.objects FOR ALL TO authenticated USING (bucket_id='media' AND public.is_admin()) WITH CHECK (bucket_id='media' AND public.is_admin());
