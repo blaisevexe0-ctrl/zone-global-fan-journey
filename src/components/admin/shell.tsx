@@ -42,13 +42,13 @@ export const ADMIN_NAV = [
   { label: "Reservations", to: "/admin/reservations", icon: ClipboardList },
   { label: "Customer Management", to: "/admin/customers", icon: Users },
   { label: "Payment Management", to: "/admin/payments", icon: CreditCard },
-  { label: "Merchandise Shop", to: "/admin/merchandise", icon: ShoppingBag },
+  { label: "Merchandise Shop", to: "/admin/merch", icon: ShoppingBag },
   { label: "Digital Merchandise", to: "/admin/digital", icon: Download },
   { label: "Membership Management", to: "/admin/membership", icon: BadgeCheck },
   { label: "Music Releases", to: "/admin/releases", icon: Disc3 },
   { label: "Announcements", to: "/admin/announcements", icon: Megaphone },
   { label: "Website Content", to: "/admin/content", icon: FileText },
-  { label: "Activity Logs", to: "/admin/activity", icon: History },
+  { label: "Activity Logs", to: "/admin/logs", icon: History },
   { label: "Admin Settings", to: "/admin/settings", icon: Settings },
 ];
 
