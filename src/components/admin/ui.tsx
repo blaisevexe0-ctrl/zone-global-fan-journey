@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { errMsg, uploadImage } from "@/lib/db";
 import { deleteRow, insertRow, listRows, logActivity, updateRow, useAdminRows, type OrderSpec, type Row } from "@/lib/admin";
 import { fromLocalInput, toLocalInput } from "@/lib/format";
+import { CountryPicker, TimezoneInput } from "@/components/site/country-picker";
 
 /* ---------------------------------- chrome --------------------------------- */
 
@@ -209,7 +210,7 @@ export function Modal({ open, title, description, onClose, children }: { open: b
 
 /* ----------------------------------- form ---------------------------------- */
 
-export type FieldType = "text" | "textarea" | "number" | "date" | "datetime" | "select" | "toggle" | "checkbox" | "image" | "tags" | "lines" | "email";
+export type FieldType = "text" | "textarea" | "number" | "date" | "datetime" | "select" | "toggle" | "checkbox" | "image" | "tags" | "lines" | "email" | "country" | "timezone";
 
 export interface FieldSpec {
   key: string;
@@ -385,7 +386,18 @@ export function RecordForm({
               </button>
             )}
             {field.type === "image" && <ImageField value={values[field.key]} onChange={(url) => set(field.key, url)} />}
-            {!["textarea", "lines", "select", "toggle", "checkbox", "image"].includes(field.type ?? "text") && (
+            {field.type === "country" && (
+              <CountryPicker
+                value={values[field.key]}
+                onChange={(value, picked) => {
+                  set(field.key, value);
+                  // Keep a companion continent/region field in sync when the form has one.
+                  if (picked && fields.some((candidate) => candidate.key === "region")) set("region", picked.continent);
+                }}
+              />
+            )}
+            {field.type === "timezone" && <TimezoneInput value={values[field.key]} onChange={(value) => set(field.key, value)} />}
+            {!["textarea", "lines", "select", "toggle", "checkbox", "image", "country", "timezone"].includes(field.type ?? "text") && (
               <TextInput
                 type={field.type === "number" ? "number" : field.type === "date" ? "date" : field.type === "datetime" ? "datetime-local" : field.type === "email" ? "email" : "text"}
                 step={field.step}
