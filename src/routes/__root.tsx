@@ -131,6 +131,12 @@ function RootComponent() {
   // The admin control room has its own chrome (dark sidebar shell), so the public
   // site header and footer are skipped for /admin routes only.
   const isAdminArea = useRouterState({ select: (state) => state.location.pathname.startsWith("/admin") });
+  // Runs once React has attached event handlers. Marking the body lets CSS and
+  // automated checks wait for an interactive page instead of clicking the
+  // server-rendered HTML, where button clicks are silently discarded.
+  useEffect(() => {
+    document.body?.setAttribute("data-hydrated", "true");
+  }, []);
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
