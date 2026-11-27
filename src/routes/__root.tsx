@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -127,6 +128,9 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
+  // The admin control room has its own chrome (dark sidebar shell), so the public
+  // site header and footer are skipped for /admin routes only.
+  const isAdminArea = useRouterState({ select: (state) => state.location.pathname.startsWith("/admin") });
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
@@ -140,11 +144,11 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <div className="flex min-h-screen flex-col">
-        <Header />
+        {!isAdminArea && <Header />}
         <main className="flex-1">
           <Outlet />
         </main>
-        <Footer />
+        {!isAdminArea && <Footer />}
       </div>
       <Toaster richColors position="top-center" />
     </QueryClientProvider>
