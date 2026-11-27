@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { queryOptions } from "@tanstack/react-query";
 import { getSetting, saveSetting } from "./admin";
-import { sb } from "./db";
 
 /**
  * Extended artist profile data.
@@ -27,7 +26,7 @@ export type ArtistProfile = {
   agency: string;
   nationality: string;
   active: boolean;
-  arch_ived: boolean;
+  archived: boolean;
   members: ArtistMember[];
 };
 
@@ -42,7 +41,7 @@ export const DEFAULT_ARTIST_PROFILE: ArtistProfile = {
   agency: "CM Entertainment",
   nationality: "",
   active: true,
-  arch_ived: false,
+  archived: false,
   members: [],
 };
 
@@ -124,6 +123,3 @@ export const artistDirectoryQuery = queryOptions({
   queryKey: ["artist-directory"],
   queryFn: () => loadArtistDirectory().catch(() => ({} as ArtistDirectory)),
 });
-
-/** Resolves the Supabase client for callers that need the table directly. */
-export { sb };
