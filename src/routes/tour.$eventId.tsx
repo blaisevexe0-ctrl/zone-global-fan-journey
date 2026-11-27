@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { CalendarDays, CheckCircle2, Clock, MapPin, Minus, Plus, Ticket } from "lucide-react";
 import { Artwork, Badge, Container, Empty, Loading, PageHeader, SectionTitle } from "@/components/site/ui";
 import { eventQuery, type Row } from "@/lib/queries";
-import { sb } from "@/lib/db";
+import { sb, supabase } from "@/lib/db";
 import { flag, findCountry, primaryTimezone } from "@/lib/countries";
 import { eventTimezone, isPublishedEvent, lowestPrice, stopStatus } from "@/lib/tour-status";
 import { meta } from "@/lib/seo";
@@ -160,7 +160,9 @@ function EventPage() {
       submittedAt: new Date().toISOString(),
       source: "website",
     };
+    const { data: authData } = await supabase.auth.getUser();
     const { error: insertError } = await sb.from("ticket_orders").insert({
+      user_id: authData?.user?.id ?? null,
       customer_name: form.name.trim(),
       customer_email: form.email.trim(),
       event_id: event["id"],
