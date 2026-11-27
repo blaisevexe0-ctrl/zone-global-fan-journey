@@ -635,4 +635,150 @@ export function CrudPanel({
   );
 }
 
+/* -------------------------------- list editor ------------------------------- */
+
+/** Edits an array of records stored inside a site_settings payload (countries, cities, venues, payment methods). */
+export function ListEditor({
+  title,
+  description,
+  items,
+  onChange,
+  fields,
+  columns,
+  defaults,
+  searchKeys,
+  addLabel = "Add entry",
+  idKey = "id",
+  emptyLabel = "No entries yet",
+  note,
+}: {
+  title: string;
+  description?: string;
+  items: Row[];
+  onChange: (items: Row[]) => Promise<void>;
+  fields: FieldSpec[];
+  columns: ColumnSpec[];
+  defaults?: Row;
+  searchKeys: string[];
+  addLabel?: string;
+  idKey?: string;
+  emptyLabel?: string;
+  note?: ReactNode;
+}) {
+  const rows = items ?? [];
+  const [search, setSearch] = useState("");
+  const [editing, setEditing] = useState<Row | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [confirming, setConfirming] = useState<Row | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const filtered = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    if (!term) return rows;
+    return rows.filter((row) => searchKeys.some((key) => String(row[key] ?? "").toLowerCase().includes(term)));
+  }, [rows, search, searchKeys]);
+
+  async function persist(next: Row[]) {
+    setBusy(true);
+    try {
+      await onChange(next);
+      setEditing(null);
+      setCreating(false);
+      setConfirming(null);
+      toast.success("Saved");
+    } catch (error) {
+      toast.error(errMsg(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function create(values: Row) {
+    const id = String(defaults?.[idKey] ?? "") || `row-${Date.now().toString(36)}`;
+    return persist([...rows, { [idKey]: id, ...(defaults ?? {}), ...values }]);
+  }
+
+  function save(values: Row) {
+    if (!editing) return Promise.resolve();
+    return persist(rows.map((row) => (row[idKey] === editing[idKey] ? { ...row, ...values } : row)));
+  }
+
+  return (
+    <Panel
+      title={title}
+      description={description}
+      actions={
+        <Button size="sm" onClick={() => setCreating(true)}>
+          <Plus className="h-3.5 w-3.5" /> {addLabel}
+        </Button>
+      }
+    >
+      {note && <div className="mb-3">{note}</div>}
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <div className="relative min-w-[200px] flex-1">
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+          <TextInput value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search…" className="pl-8" />
+        </div>
+        <p className="ml-auto text-xs text-muted-foreground">{filtered.length} of {rows.length}</p>
+      </div>
+
+      {filtered.length === 0 ? (
+        <p className="py-8 text-center text-sm text-muted-foreground">{rows.length === 0 ? emptyLabel : "No entries match your search"}</p>
+      ) : (
+        <div className="-mx-4 overflow-x-auto px-4">
+          <table className="w-full min-w-[560px] text-left text-sm">
+            <thead>
+              <tr className="border-b border-border text-[11px] uppercase tracking-wider text-muted-foreground">
+                {columns.map((column) => (
+                  <th key={column.key} className={cn("whitespace-nowrap px-2 py-2 font-semibold", column.className)}>{column.label}</th>
+                ))}
+                <th className="px-2 py-2 text-right font-semibold">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((row) => (
+                <tr key={String(row[idKey])} className="border-b border-border/60 last:border-0">
+                  {columns.map((column) => (
+                    <td key={column.key} className={cn("px-2 py-2.5", column.className)}>
+                      {column.render ? column.render(row) : (row[column.key] == null || row[column.key] === "" ? "—" : String(row[column.key]))}
+                    </td>
+                  ))}
+                  <td className="px-2 py-2.5">
+                    <div className="flex items-center justify-end gap-1">
+                      <Button size="sm" variant="ghost" onClick={() => setEditing(row)}>
+                        <Pencil className="h-3.5 w-3.5" /> Edit
+                      </Button>
+                      <Button size="sm" variant="ghost" onClick={() => setConfirming(row)}>
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <Modal open={creating} title={addLabel} onClose={() => setCreating(false)}>
+        <RecordForm fields={fields} initial={defaults} submitLabel="Add" onSubmit={create} onCancel={() => setCreating(false)} />
+      </Modal>
+      <Modal open={!!editing} title="Edit entry" onClose={() => setEditing(null)}>
+        {editing && <RecordForm fields={fields} initial={editing} onSubmit={save} onCancel={() => setEditing(null)} />}
+      </Modal>
+      <Modal open={!!confirming} title="Remove entry" onClose={() => setConfirming(null)}>
+        <div className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            Remove <span className="font-semibold text-foreground">{String(confirming?.[columns[0]?.key ?? idKey] ?? "")}</span> from this list? Existing events keep their own country and city values.
+          </p>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setConfirming(null)}>Cancel</Button>
+            <Button variant="danger" busy={busy} onClick={() => confirming && persist(rows.filter((row) => row[idKey] !== confirming[idKey]))}>Remove</Button>
+          </div>
+        </div>
+      </Modal>
+    </Panel>
+  );
+}
+
 export { listRows };
