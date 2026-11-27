@@ -1,14 +1,16 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { PageHeader, Container, Empty } from "@/components/site/ui";
+import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { AdminShell } from "@/components/admin/shell";
 import { meta } from "@/lib/seo";
 
 export const Route = createFileRoute("/admin")({
-  head: () => meta("Admin", "Admin — ZONÉ Official"),
-  
-  component: () => (
-    <>
-      <PageHeader eyebrow="ZONÉ" title="Admin" />
-      <Container><Empty title="This section is still being built" body="It will be connected to your existing records in the next build session." action={<Link to="/" className="underline">Back home</Link>} /></Container>
-    </>
-  ),
+  head: () => meta("Admin Control Room", "ZONÉ — CM Entertainment admin control room"),
+  component: AdminLayout,
 });
+
+function AdminLayout() {
+  return (
+    <AdminShell>
+      <Outlet />
+    </AdminShell>
+  );
+}
