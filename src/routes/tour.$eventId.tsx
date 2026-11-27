@@ -145,7 +145,7 @@ function EventPage() {
   }
 
   async function reserve() {
-    if (!selectedType) return;
+    if (!event || !selectedType) return;
     setSubmitting(true);
     setSubmitError(null);
     const code = reference();
