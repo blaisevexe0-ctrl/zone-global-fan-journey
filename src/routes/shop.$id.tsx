@@ -71,7 +71,7 @@ function ProductPage() {
       price: Number(p["price"] ?? 0),
       currency: String(p["currency"] ?? "PHP"),
       quantity: qty,
-      variant: chosen,
+      variant: chosen ?? "",
       image: gallery[0] ?? null,
     });
     setAdded(true);
@@ -85,7 +85,7 @@ function ProductPage() {
         <div className="grid gap-8 lg:grid-cols-2">
           <div className="space-y-3">
             <div className="aspect-square overflow-hidden rounded-lg border border-border">
-              <Artwork src={gallery[0]} alt={String(p["name"])} label={String(p["name"])} />
+              <Artwork src={gallery[0] ?? null} alt={String(p["name"])} label={String(p["name"])} />
             </div>
             {gallery.length > 1 && (
               <div className="grid grid-cols-4 gap-2">
