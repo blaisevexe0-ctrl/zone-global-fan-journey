@@ -111,10 +111,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
+// Runs in <head> before any markup or bundle is parsed. A tap on the mobile menu
+// button can land before React attaches its handlers (cold load on a slow phone),
+// and such a tap is otherwise discarded, so the menu appears dead. Recording it
+// here lets the header open the drawer as soon as it mounts.
+const EARLY_MENU_TAP = `(function(){document.addEventListener("click",function(e){var el=e.target;if(!el||typeof el.closest!=="function")return;if(!el.closest("[data-mobile-menu-trigger]"))return;if(document.body&&document.body.hasAttribute("data-hydrated"))return;window.__zoneMenuPending=true;},true);})();`;
+
 function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className="dark">
       <head>
+        <script dangerouslySetInnerHTML={{ __html: EARLY_MENU_TAP }} />
         <HeadContent />
       </head>
       <body>
