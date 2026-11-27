@@ -456,6 +456,7 @@ export function CrudPanel({
   rowActions,
   onChanged,
   headerActions,
+  invalidateKeys,
 }: CrudPanelProps) {
   const queryClient = useQueryClient();
   const query = useAdminRows(table, order);
@@ -483,6 +484,7 @@ export function CrudPanel({
   async function refresh() {
     await queryClient.invalidateQueries({ queryKey: ["admin", table] });
     await queryClient.invalidateQueries({ queryKey: ["admin-summary"] });
+    for (const key of invalidateKeys ?? []) await queryClient.invalidateQueries({ queryKey: [key] });
     onChanged?.();
   }
 
@@ -655,16 +657,16 @@ export function ListEditor({
   note,
 }: {
   title: string;
-  description?: string;
+  description?: string | undefined;
   items: Row[];
   onChange: (items: Row[]) => Promise<void>;
   fields: FieldSpec[];
   columns: ColumnSpec[];
-  defaults?: Row;
+  defaults?: Row | undefined;
   searchKeys: string[];
-  addLabel?: string;
-  idKey?: string;
-  emptyLabel?: string;
+  addLabel?: string | undefined;
+  idKey?: string | undefined;
+  emptyLabel?: string | undefined;
   note?: ReactNode;
 }) {
   const rows = items ?? [];
