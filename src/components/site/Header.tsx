@@ -16,6 +16,7 @@ export const NAV: { label: string; to?: string; items?: { label: string; to: str
   { label: "Tour", items: [{ label: "World Tour", to: "/world-tour" }, { label: "Events", to: "/events" }, { label: "Schedules", to: "/schedules" }, { label: "Ticketing", to: "/ticketing" }] },
   { label: "Shop", to: "/shop" },
   { label: "Membership", items: [{ label: "Membership", to: "/membership" }, { label: "Official Fanclub", to: "/fanclub" }] },
+  { label: "My Account", to: "/account" },
   { label: "Community", to: "/community" },
 ];
 
@@ -69,13 +70,19 @@ export function Header() {
               <DropdownMenuTrigger className="rounded-md p-2 text-muted-foreground outline-hidden hover:text-foreground" aria-label="Account menu"><User className="h-5 w-5" /></DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem asChild><Link to="/account">My account</Link></DropdownMenuItem>
+                <DropdownMenuItem asChild><Link to="/account" search={{ tab: "orders" }}>My orders</Link></DropdownMenuItem>
+                <DropdownMenuItem asChild><Link to="/account" search={{ tab: "reservations" }}>My reservations</Link></DropdownMenuItem>
                 <DropdownMenuItem asChild><Link to="/account" search={{ tab: "tickets" }}>Ticket wallet</Link></DropdownMenuItem>
+                <DropdownMenuItem asChild><Link to="/account" search={{ tab: "settings" }}>Account settings</Link></DropdownMenuItem>
                 {admin.data && <DropdownMenuItem asChild><Link to="/admin">Admin dashboard</Link></DropdownMenuItem>}
                 <DropdownMenuItem onSelect={signOut}>Log out</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <Link to="/auth" className="rounded-md border border-border px-3 py-1.5 text-xs font-semibold uppercase tracking-widest hover:bg-accent">Sign in</Link>
+            <div className="flex items-center gap-1">
+              <Link to="/auth" className="rounded-md border border-border px-3 py-1.5 text-xs font-semibold uppercase tracking-widest hover:bg-accent">Sign in</Link>
+              <Link to="/auth" search={{ mode: "up" }} className="hidden rounded-md bg-primary px-3 py-1.5 text-xs font-semibold uppercase tracking-widest text-primary-foreground hover:opacity-90 sm:block">Register</Link>
+            </div>
           )}
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger className="rounded-md p-2 lg:hidden" aria-label="Open menu"><Menu className="h-5 w-5" /></SheetTrigger>
@@ -100,7 +107,14 @@ export function Header() {
                   <Link to="/contact" onClick={() => setOpen(false)} className="block py-1.5 text-sm">Contact</Link>
                   <Link to="/faq" onClick={() => setOpen(false)} className="block py-1.5 text-sm">FAQ</Link>
                   {admin.data && <Link to="/admin" onClick={() => setOpen(false)} className="block py-1.5 text-sm">Admin dashboard</Link>}
-                  {user.data ? <Link to="/account" onClick={() => setOpen(false)} className="block py-1.5 text-sm">My account</Link> : <Link to="/auth" onClick={() => setOpen(false)} className="block py-1.5 text-sm">Sign in</Link>}
+                  {user.data ? (
+                    <Link to="/account" onClick={() => setOpen(false)} className="block py-1.5 text-sm">My account</Link>
+                  ) : (
+                    <>
+                      <Link to="/auth" onClick={() => setOpen(false)} className="block py-1.5 text-sm">Sign in</Link>
+                      <Link to="/auth" search={{ mode: "up" }} onClick={() => setOpen(false)} className="block py-1.5 text-sm">Create account</Link>
+                    </>
+                  )}
                 </div>
               </nav>
             </SheetContent>

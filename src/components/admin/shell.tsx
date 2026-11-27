@@ -22,6 +22,7 @@ import {
   ShieldCheck,
   ShoppingBag,
   Ticket,
+  UserRound,
   Users,
   X,
 } from "lucide-react";
@@ -50,6 +51,7 @@ export const ADMIN_NAV = [
   { label: "Website Content", to: "/admin/content", icon: FileText },
   { label: "Activity Logs", to: "/admin/logs", icon: History },
   { label: "Admin Settings", to: "/admin/settings", icon: Settings },
+  { label: "My Account", to: "/admin/account", icon: UserRound },
 ];
 
 function LoginScreen() {
