@@ -117,7 +117,7 @@ export function Header() {
             </div>
           )}
           <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger className="rounded-md p-2 lg:hidden" aria-label="Open menu"><Menu className="h-5 w-5" /></SheetTrigger>
+            <SheetTrigger className="rounded-md p-2 lg:hidden" aria-label="Open menu" data-mobile-menu-trigger><Menu className="h-5 w-5" /></SheetTrigger>
             <SheetContent side="right" className="flex h-full w-[88vw] max-w-sm flex-col gap-0 p-0">
               <SheetHeader className="shrink-0 border-b border-border px-5 py-4 text-left">
                 <SheetTitle className="font-display tracking-[0.2em]">ZONÉ</SheetTitle>

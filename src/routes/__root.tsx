@@ -143,6 +143,13 @@ function RootComponent() {
   // server-rendered HTML, where button clicks are silently discarded.
   useEffect(() => {
     document.body?.setAttribute("data-hydrated", "true");
+    // A menu tap recorded before hydration (see EARLY_MENU_TAP) is replayed once
+    // the header is interactive, so the first tap always opens the drawer.
+    const win = window as Window & { __zoneMenuPending?: boolean };
+    if (win.__zoneMenuPending) {
+      win.__zoneMenuPending = false;
+      document.querySelector<HTMLElement>("[data-mobile-menu-trigger]")?.click();
+    }
   }, []);
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {
