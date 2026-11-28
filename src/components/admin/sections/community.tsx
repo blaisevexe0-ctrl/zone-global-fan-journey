@@ -282,7 +282,7 @@ export function CommunitySection() {
                   </Button>
                   <Button
                     size="sm"
-                    variant="destructive"
+                    variant="danger"
                     onClick={() => setPendingDelete({ table: "posts", id: post.id, label: post.content ?? "post" })}
                     disabled={busy}
                   >
@@ -310,7 +310,7 @@ export function CommunitySection() {
               </div>
               <Button
                 size="sm"
-                variant="destructive"
+                variant="danger"
                 onClick={() => setPendingDelete({ table: "comments", id: comment.id, label: comment.content ?? "comment" })}
                 disabled={busy}
               >
@@ -331,7 +331,7 @@ export function CommunitySection() {
               <Button variant="outline" onClick={() => setPendingDelete(null)} disabled={busy}>
                 Cancel
               </Button>
-              <Button variant="destructive" onClick={confirmDelete} disabled={busy}>
+              <Button variant="danger" onClick={confirmDelete} disabled={busy}>
                 Delete permanently
               </Button>
             </div>
