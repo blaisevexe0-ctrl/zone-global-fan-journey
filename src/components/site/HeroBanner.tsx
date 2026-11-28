@@ -33,6 +33,7 @@ export function HeroBannerImage({ src, fallbackSrc }: { src?: string; fallbackSr
     <img
       src={current}
       alt=""
+      data-testid="hero-banner-image"
       fetchPriority="high"
       className="absolute inset-0 -z-10 h-full w-full object-cover opacity-60"
       onError={() => {

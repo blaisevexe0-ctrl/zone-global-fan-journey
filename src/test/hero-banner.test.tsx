@@ -9,6 +9,8 @@ import {
   normalizeBannerUrl,
 } from "@/lib/hero-banner";
 
+const banner = () => screen.getByTestId("hero-banner-image") as HTMLImageElement;
+
 describe("Homepage hero banner", () => {
   it("reads the document the admin editor writes to", () => {
     expect(HERO_ADMIN_KEY).toBe("admin.content.hero");
@@ -84,7 +86,7 @@ describe("Homepage hero banner", () => {
   it("renders the uploaded banner with the original hero styling", () => {
     render(<HeroBannerImage src="https://cdn.example.com/new.jpg" />);
 
-    const image = screen.getByRole("img", { hidden: true }) as HTMLImageElement;
+    const image = banner();
     expect(image.getAttribute("src")).toBe("https://cdn.example.com/new.jpg");
     expect(image.className).toContain("object-cover");
     expect(image.className).toContain("h-full");
@@ -100,15 +102,14 @@ describe("Homepage hero banner", () => {
       />,
     );
 
-    fireEvent.error(screen.getByRole("img", { hidden: true }));
-    const image = screen.getByRole("img", { hidden: true }) as HTMLImageElement;
-    expect(image.getAttribute("src")).toBe("https://cdn.example.com/old.jpg");
+    fireEvent.error(banner());
+    expect(banner().getAttribute("src")).toBe("https://cdn.example.com/old.jpg");
   });
 
   it("keeps the gradient backdrop when no banner is published", () => {
     render(<HeroBannerImage />);
     expect(screen.getByTestId("hero-backdrop")).toBeTruthy();
-    expect(screen.queryByRole("img", { hidden: true })).toBeNull();
+    expect(screen.queryByTestId("hero-banner-image")).toBeNull();
   });
 
   it("falls back to the backdrop when every banner reference fails", () => {
@@ -119,10 +120,10 @@ describe("Homepage hero banner", () => {
       />,
     );
 
-    fireEvent.error(screen.getByRole("img", { hidden: true }));
-    fireEvent.error(screen.getByRole("img", { hidden: true }));
+    fireEvent.error(banner());
+    fireEvent.error(banner());
 
     expect(screen.getByTestId("hero-backdrop")).toBeTruthy();
-    expect(screen.queryByRole("img", { hidden: true })).toBeNull();
+    expect(screen.queryByTestId("hero-banner-image")).toBeNull();
   });
 });
