@@ -1,55 +1,81 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 import { sb, errMsg } from "@/lib/db";
-import { q, type Row } from "@/lib/queries";
 import { PageHeader, Container, Empty, Loading, SectionTitle, Badge } from "@/components/site/ui";
 import { dateTime } from "@/lib/format";
 import { meta } from "@/lib/seo";
+import {
+  FEED_CATEGORIES,
+  createPost,
+  deletePost,
+  fetchFeed,
+  filterByCategory,
+  sharePost,
+  togglePostLike,
+  uploadPostImage,
+  type FeedCategoryId,
+  type FeedPost,
+} from "@/lib/community";
+import { npcById, readNpcActivity } from "@/lib/npc";
 
 export const Route = createFileRoute("/community")({
-  head: () => meta("Community", "The official ZONÉ community feed — post, react and connect with fans worldwide."),
+  head: () => meta("Community", "The official ZONÉ community feed — posts, reactions, comments and official announcements."),
   component: CommunityPage,
 });
 
+function useSessionUserId() {
+  const { data } = useQuery({
+    queryKey: ["session-user-id"],
+    queryFn: async () => {
+      const { data: auth } = await sb.auth.getUser();
+      return auth.user?.id ?? null;
+    },
+  });
+  return data ?? null;
+}
+
+function Avatar({ name, src }: { name: string; src: string | null }) {
+  if (src) {
+    return <img src={src} alt="" className="h-9 w-9 shrink-0 rounded-full border border-border object-cover" loading="lazy" />;
+  }
+  return (
+    <span
+      aria-hidden
+      className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-border bg-secondary text-[11px] font-bold uppercase text-foreground"
+    >
+      {name.slice(0, 2)}
+    </span>
+  );
+}
+
+function badgeTone(post: FeedPost): "open" | "soon" | "default" {
+  if (post.badge === "Artist") return "open";
+  if (post.badge === "Official") return "soon";
+  return "default";
+}
+
 function CommunityPage() {
   const client = useQueryClient();
-  const [userId, setUserId] = useState<string | null>(null);
+  const userId = useSessionUserId();
+  const [category, setCategory] = useState<FeedCategoryId>("for-you");
   const [content, setContent] = useState("");
+  const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement | null>(null);
 
-  useEffect(() => {
-    let alive = true;
-    void sb.auth.getUser().then((res: { data: { user: { id: string } | null } }) => {
-      if (alive) setUserId(res.data.user?.id ?? null);
-    });
-    return () => {
-      alive = false;
-    };
-  }, []);
+  const feed = useQuery({ queryKey: ["community-feed", userId], queryFn: () => fetchFeed(userId) });
+  const npc = useQuery({ queryKey: ["npc-activity-feed"], queryFn: readNpcActivity });
 
-  const posts = useQuery({
-    queryKey: ["community-posts"],
-    queryFn: () => q<Row[]>(sb.from("posts").select("*").order("created_at", { ascending: false }).limit(50)),
-  });
-
-  const likes = useQuery({
-    queryKey: ["community-likes"],
-    queryFn: () => q<Row[]>(sb.from("likes").select("post_id,user_id")),
-  });
-
-  const likeCount = new Map<string, number>();
-  const mine = new Set<string>();
-  for (const like of (likes.data ?? []) as Row[]) {
-    const postId = String(like["post_id"] ?? "");
-    likeCount.set(postId, (likeCount.get(postId) ?? 0) + 1);
-    if (userId && String(like["user_id"] ?? "") === userId) mine.add(postId);
-  }
+  const posts = filterByCategory(feed.data ?? [], category);
+  const activeCategory = FEED_CATEGORIES.find((item) => item.id === category);
 
   async function publish(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    setNotice(null);
     if (!userId) {
       setError("Please sign in to post in the community.");
       return;
@@ -59,45 +85,52 @@ function CommunityPage() {
       return;
     }
     setBusy(true);
-    const { error: insertError } = await sb.from("posts").insert({
-      user_id: userId,
-      content: content.trim(),
-      status: "published",
-      artist_id: null,
-    });
-    setBusy(false);
-    if (insertError) {
-      setError(errMsg(insertError));
-      return;
+    try {
+      let imageUrl: string | null = null;
+      if (file) imageUrl = await uploadPostImage(userId, file);
+      await createPost({ userId, content, imageUrl });
+      setContent("");
+      setFile(null);
+      if (fileRef.current) fileRef.current.value = "";
+      setNotice("Your post is live in the community feed.");
+      await client.invalidateQueries({ queryKey: ["community-feed"] });
+    } catch (caught) {
+      setError(errMsg(caught));
+    } finally {
+      setBusy(false);
     }
-    setContent("");
-    void client.invalidateQueries({ queryKey: ["community-posts"] });
   }
 
-  async function toggleLike(postId: string) {
+  async function react(post: FeedPost) {
     if (!userId) {
       setError("Please sign in to react to posts.");
       return;
     }
     setError(null);
-    if (mine.has(postId)) {
-      const { error: deleteError } = await sb.from("likes").delete().eq("post_id", postId).eq("user_id", userId);
-      if (deleteError) setError(errMsg(deleteError));
-    } else {
-      const { error: likeError } = await sb.from("likes").insert({ post_id: postId, user_id: userId });
-      if (likeError) setError(errMsg(likeError));
+    try {
+      await togglePostLike(post.id, userId, post.likedByMe);
+      await client.invalidateQueries({ queryKey: ["community-feed"] });
+    } catch (caught) {
+      setError(errMsg(caught));
     }
-    void client.invalidateQueries({ queryKey: ["community-likes"] });
   }
 
-  async function removePost(postId: string) {
-    if (!window.confirm("Delete this post? This cannot be undone.")) return;
-    const { error: deleteError } = await sb.from("posts").delete().eq("id", postId);
-    if (deleteError) {
-      setError(errMsg(deleteError));
-      return;
+  async function share(post: FeedPost) {
+    setError(null);
+    const result = await sharePost(post.id);
+    setNotice(result.copied ? "Share link copied to your clipboard." : `Share this post: ${result.url}`);
+  }
+
+  async function remove(post: FeedPost) {
+    if (!window.confirm("Delete this post and its comments? This cannot be undone.")) return;
+    setError(null);
+    try {
+      await deletePost(post.id);
+      await client.invalidateQueries({ queryKey: ["community-feed"] });
+      setNotice("Post deleted.");
+    } catch (caught) {
+      setError(errMsg(caught));
     }
-    void client.invalidateQueries({ queryKey: ["community-posts"] });
   }
 
   return (
@@ -123,8 +156,22 @@ function CommunityPage() {
                     aria-label="Post content"
                     className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
                   />
-                  <div className="mt-3 flex items-center justify-between gap-3">
-                    <span className="text-[11px] uppercase tracking-widest text-muted-foreground">{content.length}/2000</span>
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <label className="cursor-pointer rounded-md border border-border px-3 py-2 text-[11px] font-semibold uppercase tracking-widest">
+                        Attach image
+                        <input
+                          ref={fileRef}
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp,image/gif"
+                          aria-label="Attach an image"
+                          className="sr-only"
+                          onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                        />
+                      </label>
+                      {file ? <span className="max-w-[12rem] truncate text-[11px] uppercase tracking-widest text-muted-foreground">{file.name}</span> : null}
+                      <span className="text-[11px] uppercase tracking-widest text-muted-foreground">{content.length}/2000</span>
+                    </div>
                     <button
                       type="submit"
                       disabled={busy}
@@ -136,57 +183,145 @@ function CommunityPage() {
                 </>
               ) : (
                 <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-                  <span className="text-muted-foreground">Sign in to post and react.</span>
+                  <span className="text-muted-foreground">Sign in to post, like and comment.</span>
                   <Link to="/auth" className="rounded-md bg-primary px-4 py-2 text-[11px] font-semibold uppercase tracking-widest text-primary-foreground">
                     Sign in
                   </Link>
                 </div>
               )}
               {error ? <p className="mt-3 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">{error}</p> : null}
+              {notice ? <p className="mt-3 rounded-md border border-success/40 bg-success/10 p-3 text-sm text-success">{notice}</p> : null}
             </form>
 
-            {posts.isLoading ? (
+            <div className="flex flex-wrap gap-2" role="tablist" aria-label="Feed categories">
+              {FEED_CATEGORIES.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={category === item.id}
+                  onClick={() => setCategory(item.id)}
+                  className={
+                    category === item.id
+                      ? "rounded-full bg-primary px-4 py-2 text-[11px] font-semibold uppercase tracking-widest text-primary-foreground"
+                      : "rounded-full border border-border px-4 py-2 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground hover:text-foreground"
+                  }
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            {activeCategory ? <p className="text-xs text-muted-foreground">{activeCategory.hint}</p> : null}
+
+            {feed.isLoading ? (
               <Loading label="Loading the community feed" />
-            ) : posts.error ? (
-              <Empty title="The feed could not be loaded" body="Please refresh the page and try again." />
-            ) : (posts.data ?? []).length === 0 ? (
-              <Empty title="No posts yet" body="Be the first to post in the ZONÉ community." />
+            ) : feed.error ? (
+              <Empty title="The feed could not be loaded" body={errMsg(feed.error)} />
+            ) : posts.length === 0 ? (
+              <Empty
+                title="Nothing here yet"
+                body={
+                  category === "official"
+                    ? "Official announcements appear here automatically when the team publishes a release, tour, shop drop or news item."
+                    : "Be the first to post in this category."
+                }
+              />
             ) : (
               <ul className="space-y-3">
-                {(posts.data ?? []).map((post) => {
-                  const postId = String(post["id"]);
-                  const isOwner = userId && String(post["user_id"] ?? "") === userId;
-                  const liked = mine.has(postId);
-                  return (
-                    <li key={postId} className="rounded-lg border border-border p-4">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-                            {String(post["artist_id"] ?? "") ? "ZONÉ Official" : isOwner ? "You" : "Community member"}
-                          </p>
-                          <p className="mt-1 whitespace-pre-line break-words text-sm">{String(post["content"] ?? "")}</p>
+                {posts.map((post) => (
+                  <li key={post.id} className="rounded-lg border border-border p-4">
+                    <div className="flex items-start gap-3">
+                      <Avatar name={post.authorName} src={post.authorAvatar} />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          {post.badge === "Artist" && post.artistId != null ? (
+                            <Link to="/artists/$id" params={{ id: String(post.artistId) }} className="text-sm font-semibold hover:text-primary">
+                              {post.authorName}
+                            </Link>
+                          ) : (
+                            <span className="text-sm font-semibold">{post.authorName}</span>
+                          )}
+                          {post.authorHandle ? <span className="text-[11px] uppercase tracking-widest text-muted-foreground">{post.authorHandle}</span> : null}
+                          <Badge tone={badgeTone(post)}>{post.badge}</Badge>
+                          {post.officialKind ? <span className="text-[10px] uppercase tracking-widest text-muted-foreground">{post.officialKind}</span> : null}
                         </div>
-                        {isOwner ? (
+
+                        <Link to="/community/$postId" params={{ postId: post.id }} className="mt-2 block">
+                          <p className="whitespace-pre-line break-words text-sm hover:text-foreground/80">{post.content}</p>
+                          {post.imageUrl ? (
+                            <img
+                              src={post.imageUrl}
+                              alt="Post attachment"
+                              loading="lazy"
+                              className="mt-3 max-h-96 w-full rounded-md border border-border object-cover"
+                            />
+                          ) : null}
+                        </Link>
+
+                        <div className="mt-3 flex flex-wrap items-center gap-4 text-[11px] uppercase tracking-widest text-muted-foreground">
                           <button
                             type="button"
-                            onClick={() => removePost(postId)}
-                            className="shrink-0 text-[11px] font-semibold uppercase tracking-widest text-destructive"
+                            onClick={() => void react(post)}
+                            aria-pressed={post.likedByMe}
+                            className={post.likedByMe ? "font-semibold text-primary" : "hover:text-foreground"}
                           >
-                            Delete
+                            {post.likedByMe ? "♥" : "♡"} {post.likes}
                           </button>
-                        ) : null}
+                          <Link to="/community/$postId" params={{ postId: post.id }} className="hover:text-foreground">
+                            Comments {post.comments}
+                          </Link>
+                          <button type="button" onClick={() => void share(post)} className="hover:text-foreground">
+                            Share
+                          </button>
+                          {post.isMine ? (
+                            <button type="button" onClick={() => void remove(post)} className="text-destructive">
+                              Delete
+                            </button>
+                          ) : null}
+                          <span className="ml-auto normal-case tracking-normal">{dateTime(post.createdAt)}</span>
+                        </div>
                       </div>
-                      <div className="mt-3 flex items-center gap-4 text-[11px] uppercase tracking-widest text-muted-foreground">
-                        <button type="button" onClick={() => toggleLike(postId)} className={liked ? "font-semibold text-primary" : "hover:text-foreground"}>
-                          {liked ? "♥" : "♡"} {likeCount.get(postId) ?? 0}
-                        </button>
-                        <span>{dateTime(post["created_at"])}</span>
-                      </div>
-                    </li>
-                  );
-                })}
+                    </div>
+                  </li>
+                ))}
               </ul>
             )}
+
+            {(npc.data ?? []).length > 0 ? (
+              <section className="rounded-lg border border-dashed border-border p-4">
+                <SectionTitle
+                  title="Simulated fan activity"
+                  eyebrow="NPC accounts — not real users"
+                  action={<Badge tone="soon">Simulated</Badge>}
+                />
+                <ul className="space-y-3">
+                  {(npc.data ?? []).slice(0, 6).map((row) => {
+                    const npcAccount = npcById(row.npcId);
+                    return (
+                      <li key={row.id} className="flex items-start gap-3">
+                        <span
+                          aria-hidden
+                          className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[10px] font-bold uppercase text-white"
+                          style={{ backgroundColor: npcAccount?.accent ?? "#52525b" }}
+                        >
+                          {(npcAccount?.displayName ?? "NPC").slice(0, 2)}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold">
+                            {npcAccount?.displayName ?? "Simulated fan"}{" "}
+                            <span className="font-normal uppercase tracking-widest text-muted-foreground">@{npcAccount?.username ?? row.npcId}</span>
+                          </p>
+                          <p className="break-words text-sm text-muted-foreground">{row.message}</p>
+                          <p className="mt-1 text-[10px] uppercase tracking-widest text-muted-foreground">
+                            simulated · {row.likes} likes · {row.shares} shares
+                          </p>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ) : null}
           </div>
 
           <aside className="space-y-4">
@@ -200,9 +335,7 @@ function CommunityPage() {
             </div>
             <div className="rounded-lg border border-border p-5">
               <SectionTitle title="Membership" eyebrow="Get verified" />
-              <p className="text-sm text-muted-foreground">
-                Fanclub members get presale windows and member-only drops.
-              </p>
+              <p className="text-sm text-muted-foreground">Fanclub members get presale windows and member-only drops.</p>
               <div className="mt-3 flex items-center gap-2">
                 <Badge tone="soon">Presale access</Badge>
                 <Badge tone="open">Member card</Badge>
