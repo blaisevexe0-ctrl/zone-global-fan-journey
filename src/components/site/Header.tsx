@@ -17,7 +17,7 @@ export const NAV: { label: string; to?: string; items?: { label: string; to: str
   { label: "Shop", to: "/shop" },
   { label: "Membership", items: [{ label: "Membership", to: "/membership" }, { label: "Official Fanclub", to: "/fanclub" }] },
   { label: "My Account", to: "/account" },
-  { label: "Community", to: "/community" },
+  { label: "Community", items: [{ label: "Community", to: "/community" }, { label: "Fan Zone", to: "/fan-zone" }] },
 ];
 
 // Every public section, flattened for the mobile drawer so nothing is buried
@@ -31,7 +31,7 @@ export const MOBILE_NAV: { label: string; to?: string; items?: { label: string; 
   { label: "Tour", items: [{ label: "World Tour", to: "/world-tour" }, { label: "Events", to: "/events" }, { label: "Schedules", to: "/schedules" }, { label: "Ticketing", to: "/ticketing" }] },
   { label: "Shop", to: "/shop" },
   { label: "Membership", items: [{ label: "Membership", to: "/membership" }, { label: "Official Fanclub", to: "/fanclub" }] },
-  { label: "Community", to: "/community" },
+  { label: "Community", items: [{ label: "Community", to: "/community" }, { label: "Fan Zone", to: "/fan-zone" }] },
   { label: "My Account", to: "/account" },
 ];
 

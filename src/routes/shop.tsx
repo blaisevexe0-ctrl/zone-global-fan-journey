@@ -21,11 +21,15 @@ function ShopPage() {
   const rows = (data ?? []) as Row[];
   const categoryOf = (r: Row) => String(r["category"] ?? "Merchandise");
   const categories = ["All", ...Array.from(new Set(rows.map(categoryOf)))];
-  const filtered = rows.filter(
-    (r) =>
-      (category === "All" || categoryOf(r) === category) &&
-      (!term || String(r["name"] ?? "").toLowerCase().includes(term.toLowerCase())),
-  );
+  const needle = term.trim().toLowerCase();
+  const filtered = rows.filter((r) => {
+    if (category !== "All" && categoryOf(r) !== category) return false;
+    if (!needle) return true;
+    return [r["name"], r["description"], r["category"]]
+      .map((v) => String(v ?? "").toLowerCase())
+      .some((v) => v.includes(needle));
+  });
+  const hasFilters = category !== "All" || needle.length > 0;
 
   return (
     <>
@@ -66,7 +70,26 @@ function ShopPage() {
         ) : error ? (
           <Empty title="The shop could not be loaded" body="Please refresh the page and try again." />
         ) : filtered.length === 0 ? (
-          <Empty title="No products published yet" body="Official merchandise will appear here once CM ENTERTAINMENT publishes it." />
+          hasFilters ? (
+            <Empty
+              title="No products match your search"
+              body={`Nothing matched${needle ? ` \u201c${term.trim()}\u201d` : ""}${category !== "All" ? ` in ${category}` : ""}. Try a different keyword or clear the filters.`}
+              action={
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTerm("");
+                    setCategory("All");
+                  }}
+                  className="rounded-md border border-border px-4 py-2 text-[11px] font-semibold uppercase tracking-widest hover:bg-accent"
+                >
+                  Clear filters
+                </button>
+              }
+            />
+          ) : (
+            <Empty title="No products published yet" body="Official merchandise will appear here once CM ENTERTAINMENT publishes it." />
+          )
         ) : (
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
             {filtered.map((p) => (
