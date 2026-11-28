@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { sb } from "@/lib/db";
 import { q, type Row } from "@/lib/queries";
 import { Container, Empty, Loading } from "@/components/site/ui";
@@ -13,12 +13,17 @@ export const Route = createFileRoute("/announcements/$id")({
 
 function Ann() {
   const { id } = Route.useParams();
+  const numericId = Number(id) || 0;
+  const queryClient = useQueryClient();
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["ann", id],
     queryFn: () =>
       q<Row | null>(
-        sb.from("Announcement").select("*").eq("id", Number(id) || 0).eq("Status", "Published").maybeSingle(),
+        sb.from("Announcement").select("*").eq("id", numericId).eq("Status", "Published").maybeSingle(),
       ),
+    // The list already holds full rows, so render the article instantly instead of a spinner.
+    placeholderData: () =>
+      queryClient.getQueryData<Row[]>(["announcements"])?.find((row) => Number(row["id"]) === numericId),
   });
   if (isLoading) return <Loading />;
   if (isError)

@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { sb } from "@/lib/db";
 import { q, type Row } from "@/lib/queries";
 import { Artwork, Container, Empty, Loading } from "@/components/site/ui";
@@ -50,7 +50,14 @@ function normalizeLinks(value: unknown): Record<string, string> {
 
 function Release() {
   const { id } = Route.useParams();
-  const { data, isLoading } = useQuery({ queryKey: ["release", id], queryFn: () => q<Row | null>(sb.from("releases").select("*").eq("id", id).maybeSingle()) });
+  const queryClient = useQueryClient();
+  const { data, isLoading } = useQuery({
+    queryKey: ["release", id],
+    queryFn: () => q<Row | null>(sb.from("releases").select("*").eq("id", id).maybeSingle()),
+    // The music list already holds full rows, so open the release instantly instead of a spinner.
+    placeholderData: () =>
+      queryClient.getQueryData<Row[]>(["releases"])?.find((row) => String(row["id"]) === String(id)),
+  });
   if (isLoading) return <Loading />;
   if (!data) return <Container><Empty title="Release not found" action={<Link to="/music" className="underline">Back to music</Link>} /></Container>;
   const tracks = normalizeTracks(data["tracklist"]);
