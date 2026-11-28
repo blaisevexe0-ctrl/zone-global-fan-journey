@@ -446,6 +446,8 @@ export interface CrudPanelProps {
   emptyLabel?: string | undefined;
   rowActions?: ((row: Row, helpers: { refresh: () => Promise<void> }) => ReactNode) | undefined;
   onChanged?: (() => void) | undefined;
+  /** Runs after a successful create/update with the saved row (for example to publish to the feed). */
+  onSaved?: ((row: Row, mode: "create" | "update") => void | Promise<void>) | undefined;
   headerActions?: ReactNode;
   /** Extra react-query keys (for example public catalogue caches) to refresh after a change. */
   invalidateKeys?: string[] | undefined;
@@ -469,6 +471,7 @@ export function CrudPanel({
   emptyLabel = "No records yet",
   rowActions,
   onChanged,
+  onSaved,
   headerActions,
   invalidateKeys,
 }: CrudPanelProps) {
@@ -502,6 +505,15 @@ export function CrudPanel({
     onChanged?.();
   }
 
+  async function notifySaved(row: Row, mode: "create" | "update") {
+    if (!onSaved) return;
+    try {
+      await onSaved(row, mode);
+    } catch (error) {
+      toast.error(`Saved, but the community feed update failed: ${errMsg(error)}`);
+    }
+  }
+
   async function create(values: Row) {
     const payload = toPayload ? toPayload(values, null) : values;
     const created = await insertRow(table, payload);
@@ -509,6 +521,7 @@ export function CrudPanel({
     setCreating(false);
     await refresh();
     toast.success("Record created");
+    await notifySaved({ ...payload, ...(created ?? {}) }, "create");
   }
 
   async function save(values: Row) {
@@ -519,6 +532,7 @@ export function CrudPanel({
     setEditing(null);
     await refresh();
     toast.success("Changes saved");
+    await notifySaved({ ...editing, ...payload }, "update");
   }
 
   async function remove(row: Row) {
