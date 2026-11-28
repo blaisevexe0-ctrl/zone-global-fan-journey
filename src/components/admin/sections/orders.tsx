@@ -36,19 +36,67 @@ const ADDRESS_FIELDS: [string, string][] = [
   ["country", "Country"],
 ];
 
-function shippingOf(row: Row): Record<string, unknown> {
+function shippingOfUnused() {}
+
+/** Order shipping payload as a plain record; tolerates null, arrays and legacy payloads. */
+export function shippingOf(row: Row): Record<string, unknown> {
   const value = row?.shipping;
   return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
 }
 
-function customerName(row: Row): string {
+/** Recipient name with fallbacks, so guest and legacy orders still show a person. */
+export function orderCustomerName(row: Row): string {
   const shipping = shippingOf(row);
-  return String(shipping["name"] ?? shipping["fullName"] ?? "Guest customer");
+  const name = shipping["name"] ?? shipping["fullName"] ?? shipping["recipient"];
+  return String(name ?? "").trim() || "Guest customer";
 }
 
-function customerContact(row: Row): string {
+export function orderCustomerContact(row: Row): string {
   const shipping = shippingOf(row);
-  return String(shipping["email"] ?? shipping["phone"] ?? "");
+  return String(shipping["email"] ?? shipping["phone"] ?? "").trim();
+}
+
+/** Delivery address rows: known fields first, then any extra captured keys. Admin notes are excluded. */
+export function orderAddressLines(row: Row): { label: string; value: string }[] {
+  const shipping = shippingOf(row);
+  const lines: { label: string; value: string }[] = [];
+  for (const [key, label] of ADDRESS_FIELDS) {
+    const value = shipping[key];
+    if (value == null || String(value).trim() === "") continue;
+    lines.push({ label, value: String(value) });
+  }
+  for (const [key, value] of Object.entries(shipping)) {
+    if (key === "adminNote") continue;
+    if (ADDRESS_FIELDS.some(([known]) => known === key)) continue;
+    if (value == null || String(value).trim() === "") continue;
+    lines.push({ label: key, value: String(value) });
+  }
+  return lines;
+}
+
+/** Quantity, line total and unit price, deriving the unit price when the row does not store one. */
+export function orderAmounts(row: Row): { quantity: number; total: number; unit: number } {
+  const quantity = Number(row.quantity ?? 1) || 1;
+  const total = Number(row.total_amount ?? 0) || 0;
+  const unit = row.unit_price == null ? total / Math.max(quantity, 1) : Number(row.unit_price);
+  return { quantity, total, unit };
+}
+
+export type OrderDraft = { status: string; paymentStatus: string; tracking: string };
+
+/** True only when the fulfilment draft differs from the saved order, so Save stays disabled otherwise. */
+export function orderStatusDirty(order: Row, draft: OrderDraft): boolean {
+  return (
+    draft.status !== String(order.status ?? "") ||
+    draft.paymentStatus !== String(order.payment_status ?? "") ||
+    draft.tracking !== String(order.tracking_number ?? "")
+  );
+}
+
+/** Resolve a product name for an order line, with a clear fallback for delisted catalogue items. */
+export function orderProductName(products: Row[], id: unknown): string {
+  const found = products.find((product) => String(product.id) === String(id));
+  return found ? String(found.name ?? "Product") : "Product removed from catalogue";
 }
 
 const ORDER_COLUMNS: ColumnSpec[] = [
@@ -58,8 +106,8 @@ const ORDER_COLUMNS: ColumnSpec[] = [
     label: "Customer",
     render: (row) => (
       <div className="min-w-[140px]">
-        <p className="font-medium">{customerName(row)}</p>
-        <p className="text-xs text-muted-foreground">{customerContact(row) || "No contact on file"}</p>
+        <p className="font-medium">{orderCustomerName(row)}</p>
+        <p className="text-xs text-muted-foreground">{orderCustomerContact(row) || "No contact on file"}</p>
       </div>
     ),
   },
@@ -94,10 +142,7 @@ export function OrdersPanel() {
   const products = useRows("products");
   const productRows = products.data ?? [];
 
-  const productName = (id: unknown) => {
-    const found = productRows.find((product) => String(product.id) === String(id));
-    return found ? String(found.name ?? "Product") : "Product removed from catalogue";
-  };
+  const productName = (id: unknown) => orderProductName(productRows, id);
 
   return (
     <>
@@ -141,13 +186,9 @@ function OrderDetail({ order, productName, onClose }: { order: Row; productName:
   const [tracking, setTracking] = useState(String(order.tracking_number ?? ""));
   const [busy, setBusy] = useState(false);
 
-  const quantity = Number(order.quantity ?? 1);
-  const total = Number(order.total_amount ?? 0);
-  const unit = order.unit_price == null ? total / Math.max(quantity, 1) : Number(order.unit_price);
-  const extraAddress = Object.entries(shipping).filter(
-    ([key, value]) => !ADDRESS_FIELDS.some(([known]) => known === key) && key !== "adminNote" && value != null && String(value).trim() !== "",
-  );
-  const dirty = status !== String(order.status ?? "") || paymentStatus !== String(order.payment_status ?? "") || tracking !== String(order.tracking_number ?? "");
+  const { quantity, total, unit } = orderAmounts(order);
+  const addressLines = orderAddressLines(order);
+  const dirty = orderStatusDirty(order, { status, paymentStatus, tracking });
 
   async function save() {
     setBusy(true);
@@ -210,25 +251,13 @@ function OrderDetail({ order, productName, onClose }: { order: Row; productName:
           <div className="rounded-lg border border-border p-3">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Delivery address</p>
             <div className="mt-2 space-y-0.5 text-sm">
-              {ADDRESS_FIELDS.map(([key, label]) => {
-                const value = shipping[key];
-                if (value == null || String(value).trim() === "") return null;
-                return (
-                  <p key={key}>
-                    <span className="text-muted-foreground">{label}: </span>
-                    {String(value)}
-                  </p>
-                );
-              })}
-              {extraAddress.map(([key, value]) => (
-                <p key={key}>
-                  <span className="text-muted-foreground">{key}: </span>
-                  {String(value)}
+              {addressLines.map((line) => (
+                <p key={`${line.label}-${line.value}`}>
+                  <span className="text-muted-foreground">{line.label}: </span>
+                  {line.value}
                 </p>
               ))}
-              {ADDRESS_FIELDS.every(([key]) => !shipping[key]) && extraAddress.length === 0 && (
-                <p className="text-muted-foreground">No delivery address captured.</p>
-              )}
+              {addressLines.length === 0 && <p className="text-muted-foreground">No delivery address captured.</p>}
             </div>
           </div>
           <div className="rounded-lg border border-border p-3">
