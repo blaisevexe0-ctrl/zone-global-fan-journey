@@ -42,6 +42,7 @@ import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminAccountRouteImport } from './routes/admin/account'
 import { Route as AdminAnnouncementsRouteImport } from './routes/admin/announcements'
 import { Route as AdminArtistsRouteImport } from './routes/admin/artists'
+import { Route as AdminCommunityRouteImport } from './routes/admin/community'
 import { Route as AdminContentRouteImport } from './routes/admin/content'
 import { Route as AdminCustomersRouteImport } from './routes/admin/customers'
 import { Route as AdminDigitalRouteImport } from './routes/admin/digital'
@@ -229,6 +230,11 @@ const AdminArtistsRoute = AdminArtistsRouteImport.update({
   path: '/artists',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminCommunityRoute = AdminCommunityRouteImport.update({
+  id: '/community',
+  path: '/community',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminContentRoute = AdminContentRouteImport.update({
   id: '/content',
   path: '/content',
@@ -368,6 +374,7 @@ export interface FileRoutesByFullPath {
   '/admin/account': typeof AdminAccountRoute
   '/admin/announcements': typeof AdminAnnouncementsRoute
   '/admin/artists': typeof AdminArtistsRoute
+  '/admin/community': typeof AdminCommunityRoute
   '/admin/content': typeof AdminContentRoute
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/digital': typeof AdminDigitalRoute
@@ -423,6 +430,7 @@ export interface FileRoutesByTo {
   '/admin/account': typeof AdminAccountRoute
   '/admin/announcements': typeof AdminAnnouncementsRoute
   '/admin/artists': typeof AdminArtistsRoute
+  '/admin/community': typeof AdminCommunityRoute
   '/admin/content': typeof AdminContentRoute
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/digital': typeof AdminDigitalRoute
@@ -480,6 +488,7 @@ export interface FileRoutesById {
   '/admin/account': typeof AdminAccountRoute
   '/admin/announcements': typeof AdminAnnouncementsRoute
   '/admin/artists': typeof AdminArtistsRoute
+  '/admin/community': typeof AdminCommunityRoute
   '/admin/content': typeof AdminContentRoute
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/digital': typeof AdminDigitalRoute
@@ -538,6 +547,7 @@ export interface FileRouteTypes {
     | '/admin/account'
     | '/admin/announcements'
     | '/admin/artists'
+    | '/admin/community'
     | '/admin/content'
     | '/admin/customers'
     | '/admin/digital'
@@ -593,6 +603,7 @@ export interface FileRouteTypes {
     | '/admin/account'
     | '/admin/announcements'
     | '/admin/artists'
+    | '/admin/community'
     | '/admin/content'
     | '/admin/customers'
     | '/admin/digital'
@@ -649,6 +660,7 @@ export interface FileRouteTypes {
     | '/admin/account'
     | '/admin/announcements'
     | '/admin/artists'
+    | '/admin/community'
     | '/admin/content'
     | '/admin/customers'
     | '/admin/digital'
@@ -940,6 +952,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminArtistsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/community': {
+      id: '/admin/community'
+      path: '/community'
+      fullPath: '/admin/community'
+      preLoaderRoute: typeof AdminCommunityRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/content': {
       id: '/admin/content'
       path: '/content'
@@ -1094,6 +1113,7 @@ interface AdminRouteChildren {
   AdminAccountRoute: typeof AdminAccountRoute
   AdminAnnouncementsRoute: typeof AdminAnnouncementsRoute
   AdminArtistsRoute: typeof AdminArtistsRoute
+  AdminCommunityRoute: typeof AdminCommunityRoute
   AdminContentRoute: typeof AdminContentRoute
   AdminCustomersRoute: typeof AdminCustomersRoute
   AdminDigitalRoute: typeof AdminDigitalRoute
@@ -1116,6 +1136,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAccountRoute: AdminAccountRoute,
   AdminAnnouncementsRoute: AdminAnnouncementsRoute,
   AdminArtistsRoute: AdminArtistsRoute,
+  AdminCommunityRoute: AdminCommunityRoute,
   AdminContentRoute: AdminContentRoute,
   AdminCustomersRoute: AdminCustomersRoute,
   AdminDigitalRoute: AdminDigitalRoute,
