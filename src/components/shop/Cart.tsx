@@ -16,7 +16,7 @@ export function Cart() {
   return <><PageHeader eyebrow="ZONÉ SHOP" title="Shopping cart" /><Container>
     {cart.items.length ? <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="divide-y divide-border">{cart.items.map((item, index) => { const p = products.find(p => p.id === item.productId); return <article key={`${item.productId}-${item.variant}`} className="flex gap-4 py-5">
-        <div className="h-20 w-20 shrink-0 overflow-hidden rounded-md"><Artwork src={p?.image_url ?? item.image} alt={item.name} /></div>
+        <div className="h-20 w-20 shrink-0 overflow-hidden rounded-md"><Artwork src={p?.image_url ?? item.image ?? null} alt={item.name} /></div>
         <div className="min-w-0 flex-1"><Link to="/shop/$id" params={{ id: item.productId }} className="break-words font-semibold">{p?.name ?? item.name}</Link><p className="mt-1 text-sm text-muted-foreground">{item.variant}</p><p className="my-2 text-sm">{p ? money(p.price * item.quantity, p.currency) : 'No longer available'}</p>{p && item.quantity > (p.stock ?? 0) && <p className="mb-2 text-xs text-destructive">Only {p.stock ?? 0} available.</p>}<Input type="number" aria-label={`Quantity for ${item.name}`} min={1} max={Math.min(100, Math.max(1, p?.stock ?? 1))} className="w-20" value={item.quantity} onChange={e => cart.setQty(index, Math.min(100, Math.max(1, Math.floor(Number(e.target.value) || 1))))} /></div>
         <Button variant="ghost" size="icon" aria-label={`Remove ${item.name}`} onClick={() => cart.remove(index)}><Trash2 className="h-4 w-4" /></Button>
       </article>; })}</div>

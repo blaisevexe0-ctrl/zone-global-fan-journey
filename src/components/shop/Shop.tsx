@@ -25,7 +25,7 @@ export function Shop() {
   const account = useShopAccount();
   const user = useUser();
   const categories = ['All', ...new Set(products.map(p => p.category).filter((c): c is string => !!c))];
-  const filtered = products.filter(p => (category === 'All' || p.category === category) && p.name.toLowerCase().includes(search.toLowerCase()) && (!savedOnly || account.data?.wishlist.includes(p.id))).sort((a, b) => sort === 'low' ? a.price - b.price : sort === 'high' ? b.price - a.price : sort === 'name' ? a.name.localeCompare(b.name) : b.created_at.localeCompare(a.created_at));
+  const filtered = products.filter(p => (category === 'All' || p.category === category) && p.name.toLowerCase().includes(search.toLowerCase()) && (!savedOnly || account.data?.wishlist.includes(p.id))).sort((a, b) => sort === 'low' ? a.price - b.price : sort === 'high' ? b.price - a.price : sort === 'name' ? a.name.localeCompare(b.name) : (b.created_at ?? '').localeCompare(a.created_at ?? ''));
 
   return <>
     <PageHeader eyebrow="OFFICIAL MERCHANDISE" title="ZONÉ Shop" />
