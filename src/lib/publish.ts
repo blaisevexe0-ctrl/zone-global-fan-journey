@@ -143,9 +143,10 @@ export async function autoUnpublish(refType: string, refId: string): Promise<boo
 }
 
 async function runNpc(draft: PublishDraft): Promise<void> {
+  const refType = NPC_REF_TYPE[draft.refType] ?? "announcement";
   try {
     await generateNpcActivity({
-      refType: draft.refType,
+      refType,
       refId: `${draft.refType}:${draft.refId}`,
       label: draft.title,
     });
@@ -153,6 +154,17 @@ async function runNpc(draft: PublishDraft): Promise<void> {
     // Simulated activity is best-effort: a failure here must never block publishing.
   }
 }
+
+/** The NPC engine groups activity by content type, not by admin table name. */
+const NPC_REF_TYPE: Record<string, "tour" | "merch" | "artist" | "release" | "announcement"> = {
+  releases: "release",
+  products: "merch",
+  tour_events: "tour",
+  artists: "artist",
+  announcements: "announcement",
+  comebacks: "announcement",
+  events: "announcement",
+};
 
 function firstText(row: Row, keys: string[]): string | null {
   for (const key of keys) {
