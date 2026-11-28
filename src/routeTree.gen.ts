@@ -59,6 +59,7 @@ import { Route as AdminTourRouteImport } from './routes/admin/tour'
 import { Route as AdminVenuesRouteImport } from './routes/admin/venues'
 import { Route as AnnouncementsIdRouteImport } from './routes/announcements.$id'
 import { Route as ArtistsIdRouteImport } from './routes/artists.$id'
+import { Route as CommunityPostIdRouteImport } from './routes/community.$postId'
 import { Route as ReleasesIdRouteImport } from './routes/releases.$id'
 import { Route as ShopIdRouteImport } from './routes/shop.$id'
 import { Route as TourEventIdRouteImport } from './routes/tour.$eventId'
@@ -313,6 +314,11 @@ const ArtistsIdRoute = ArtistsIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => ArtistsRoute,
 } as any)
+const CommunityPostIdRoute = CommunityPostIdRouteImport.update({
+  id: '/$postId',
+  path: '/$postId',
+  getParentRoute: () => CommunityRoute,
+} as any)
 const ReleasesIdRoute = ReleasesIdRouteImport.update({
   id: '/releases/$id',
   path: '/releases/$id',
@@ -339,7 +345,7 @@ export interface FileRoutesByFullPath {
   '/artists': typeof ArtistsRouteWithChildren
   '/auth': typeof AuthRoute
   '/cart': typeof CartRoute
-  '/community': typeof CommunityRoute
+  '/community': typeof CommunityRouteWithChildren
   '/contact': typeof ContactRoute
   '/discography': typeof DiscographyRoute
   '/events': typeof EventsRoute
@@ -379,6 +385,7 @@ export interface FileRoutesByFullPath {
   '/admin/venues': typeof AdminVenuesRoute
   '/announcements/$id': typeof AnnouncementsIdRoute
   '/artists/$id': typeof ArtistsIdRoute
+  '/community/$postId': typeof CommunityPostIdRoute
   '/releases/$id': typeof ReleasesIdRoute
   '/shop/$id': typeof ShopIdRoute
   '/tour/$eventId': typeof TourEventIdRoute
@@ -393,7 +400,7 @@ export interface FileRoutesByTo {
   '/artists': typeof ArtistsRouteWithChildren
   '/auth': typeof AuthRoute
   '/cart': typeof CartRoute
-  '/community': typeof CommunityRoute
+  '/community': typeof CommunityRouteWithChildren
   '/contact': typeof ContactRoute
   '/discography': typeof DiscographyRoute
   '/events': typeof EventsRoute
@@ -433,6 +440,7 @@ export interface FileRoutesByTo {
   '/admin/venues': typeof AdminVenuesRoute
   '/announcements/$id': typeof AnnouncementsIdRoute
   '/artists/$id': typeof ArtistsIdRoute
+  '/community/$postId': typeof CommunityPostIdRoute
   '/releases/$id': typeof ReleasesIdRoute
   '/shop/$id': typeof ShopIdRoute
   '/tour/$eventId': typeof TourEventIdRoute
@@ -449,7 +457,7 @@ export interface FileRoutesById {
   '/artists': typeof ArtistsRouteWithChildren
   '/auth': typeof AuthRoute
   '/cart': typeof CartRoute
-  '/community': typeof CommunityRoute
+  '/community': typeof CommunityRouteWithChildren
   '/contact': typeof ContactRoute
   '/discography': typeof DiscographyRoute
   '/events': typeof EventsRoute
@@ -489,6 +497,7 @@ export interface FileRoutesById {
   '/admin/venues': typeof AdminVenuesRoute
   '/announcements/$id': typeof AnnouncementsIdRoute
   '/artists/$id': typeof ArtistsIdRoute
+  '/community/$postId': typeof CommunityPostIdRoute
   '/releases/$id': typeof ReleasesIdRoute
   '/shop/$id': typeof ShopIdRoute
   '/tour/$eventId': typeof TourEventIdRoute
@@ -546,6 +555,7 @@ export interface FileRouteTypes {
     | '/admin/venues'
     | '/announcements/$id'
     | '/artists/$id'
+    | '/community/$postId'
     | '/releases/$id'
     | '/shop/$id'
     | '/tour/$eventId'
@@ -600,6 +610,7 @@ export interface FileRouteTypes {
     | '/admin/venues'
     | '/announcements/$id'
     | '/artists/$id'
+    | '/community/$postId'
     | '/releases/$id'
     | '/shop/$id'
     | '/tour/$eventId'
@@ -655,6 +666,7 @@ export interface FileRouteTypes {
     | '/admin/venues'
     | '/announcements/$id'
     | '/artists/$id'
+    | '/community/$postId'
     | '/releases/$id'
     | '/shop/$id'
     | '/tour/$eventId'
@@ -671,7 +683,7 @@ export interface RootRouteChildren {
   ArtistsRoute: typeof ArtistsRouteWithChildren
   AuthRoute: typeof AuthRoute
   CartRoute: typeof CartRoute
-  CommunityRoute: typeof CommunityRoute
+  CommunityRoute: typeof CommunityRouteWithChildren
   ContactRoute: typeof ContactRoute
   DiscographyRoute: typeof DiscographyRoute
   EventsRoute: typeof EventsRoute
@@ -1047,6 +1059,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ArtistsIdRouteImport
       parentRoute: typeof ArtistsRoute
     }
+    '/community/$postId': {
+      id: '/community/$postId'
+      path: '/$postId'
+      fullPath: '/community/$postId'
+      preLoaderRoute: typeof CommunityPostIdRouteImport
+      parentRoute: typeof CommunityRoute
+    }
     '/releases/$id': {
       id: '/releases/$id'
       path: '/releases/$id'
@@ -1140,6 +1159,18 @@ const ArtistsRouteChildren: ArtistsRouteChildren = {
 const ArtistsRouteWithChildren =
   ArtistsRoute._addFileChildren(ArtistsRouteChildren)
 
+interface CommunityRouteChildren {
+  CommunityPostIdRoute: typeof CommunityPostIdRoute
+}
+
+const CommunityRouteChildren: CommunityRouteChildren = {
+  CommunityPostIdRoute: CommunityPostIdRoute,
+}
+
+const CommunityRouteWithChildren = CommunityRoute._addFileChildren(
+  CommunityRouteChildren,
+)
+
 interface ShopRouteChildren {
   ShopIdRoute: typeof ShopIdRoute
 }
@@ -1160,7 +1191,7 @@ const rootRouteChildren: RootRouteChildren = {
   ArtistsRoute: ArtistsRouteWithChildren,
   AuthRoute: AuthRoute,
   CartRoute: CartRoute,
-  CommunityRoute: CommunityRoute,
+  CommunityRoute: CommunityRouteWithChildren,
   ContactRoute: ContactRoute,
   DiscographyRoute: DiscographyRoute,
   EventsRoute: EventsRoute,
