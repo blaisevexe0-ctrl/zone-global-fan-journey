@@ -1,5 +1,7 @@
 # ZONÉ continuation
 
+- [x] Repair missing community post, gallery, comebacks, and notification route registrations reported by the preview; five routing tests pass, public pages and signed-out notification access checked.
+
 - [x] Inspect existing routes, design, Supabase schema, access policies, and records.
 - [ ] Community feed, post details, likes, comments/replies, sharing, follows, notifications, fan letters, polls.
 - [ ] Schedules, comebacks/countdowns, galleries, birthdays/anniversaries, memberships/cards.
