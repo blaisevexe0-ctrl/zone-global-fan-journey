@@ -117,7 +117,7 @@ export type NewPoll = { question: string; description?: string; options: string[
 export async function createPoll(input: NewPoll): Promise<Poll> {
   const question = input.question.trim();
   if (question.length < 4) throw new Error("Give the poll a question of at least 4 characters.");
-  const labels = input.options.map((o) => o.trim()).filter(Boolean.length > 0);
+  const labels = input.options.map((o) => o.trim()).filter((label) => label.length > 0);
   if (labels.length < 2) throw new Error("A poll needs at least two options.");
   if (labels.length > 12) throw new Error("A poll supports up to 12 options.");
   const store = await loadFanStore();

@@ -22,6 +22,7 @@ import { Route as CommunityRouteImport } from './routes/community'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DiscographyRouteImport } from './routes/discography'
 import { Route as EventsRouteImport } from './routes/events'
+import { Route as FanZoneRouteImport } from './routes/fan-zone'
 import { Route as FanclubRouteImport } from './routes/fanclub'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as MembershipRouteImport } from './routes/membership'
@@ -130,6 +131,11 @@ const DiscographyRoute = DiscographyRouteImport.update({
 const EventsRoute = EventsRouteImport.update({
   id: '/events',
   path: '/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FanZoneRoute = FanZoneRouteImport.update({
+  id: '/fan-zone',
+  path: '/fan-zone',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FanclubRoute = FanclubRouteImport.update({
@@ -367,6 +373,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/discography': typeof DiscographyRoute
   '/events': typeof EventsRoute
+  '/fan-zone': typeof FanZoneRoute
   '/fanclub': typeof FanclubRoute
   '/faq': typeof FaqRoute
   '/membership': typeof MembershipRoute
@@ -425,6 +432,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/discography': typeof DiscographyRoute
   '/events': typeof EventsRoute
+  '/fan-zone': typeof FanZoneRoute
   '/fanclub': typeof FanclubRoute
   '/faq': typeof FaqRoute
   '/membership': typeof MembershipRoute
@@ -485,6 +493,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/discography': typeof DiscographyRoute
   '/events': typeof EventsRoute
+  '/fan-zone': typeof FanZoneRoute
   '/fanclub': typeof FanclubRoute
   '/faq': typeof FaqRoute
   '/membership': typeof MembershipRoute
@@ -546,6 +555,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/discography'
     | '/events'
+    | '/fan-zone'
     | '/fanclub'
     | '/faq'
     | '/membership'
@@ -604,6 +614,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/discography'
     | '/events'
+    | '/fan-zone'
     | '/fanclub'
     | '/faq'
     | '/membership'
@@ -663,6 +674,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/discography'
     | '/events'
+    | '/fan-zone'
     | '/fanclub'
     | '/faq'
     | '/membership'
@@ -723,6 +735,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   DiscographyRoute: typeof DiscographyRoute
   EventsRoute: typeof EventsRoute
+  FanZoneRoute: typeof FanZoneRoute
   FanclubRoute: typeof FanclubRoute
   FaqRoute: typeof FaqRoute
   MembershipRoute: typeof MembershipRoute
@@ -835,6 +848,13 @@ declare module '@tanstack/react-router' {
       path: '/events'
       fullPath: '/events'
       preLoaderRoute: typeof EventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fan-zone': {
+      id: '/fan-zone'
+      path: '/fan-zone'
+      fullPath: '/fan-zone'
+      preLoaderRoute: typeof FanZoneRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/fanclub': {
@@ -1257,6 +1277,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   DiscographyRoute: DiscographyRoute,
   EventsRoute: EventsRoute,
+  FanZoneRoute: FanZoneRoute,
   FanclubRoute: FanclubRoute,
   FaqRoute: FaqRoute,
   MembershipRoute: MembershipRoute,
