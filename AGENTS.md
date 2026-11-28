@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Extend existing page URLs and semantic design tokens; shared feature screens live in focused components so existing branding remains unchanged.
+- All new private reads and mutations use authenticated TanStack server functions and user-scoped Supabase clients; admin functions additionally validate is_admin before accessing allowlisted resources.
+- Community extensions reuse posts/comments/likes and dedicated additive tables; simulated activity uses separate tables and never contributes to real engagement, orders, or revenue.
+- Administrative removal archives/unpublishes records rather than deleting existing content, preserving the project's data.
