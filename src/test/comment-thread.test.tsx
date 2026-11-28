@@ -10,7 +10,8 @@ import {
 } from "@tanstack/react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { PostComment } from "@/lib/community";
+import { CommentThread, countComments } from "@/components/site/CommentThread";
+import { splitOfficialContent, type PostComment } from "@/lib/community";
 
 /**
  * The data layer is mocked so the test exercises the thread UI contract:
@@ -33,14 +34,6 @@ vi.mock("@/lib/community", async (importOriginal) => {
     deleteComment: mocks.deleteComment,
   };
 });
-
-const { CommentThread, countComments, splitOfficialContent } = await import(
-  "@/components/site/CommentThread"
-).then(async (thread) => ({
-  CommentThread: thread.CommentThread,
-  countComments: thread.countComments,
-  splitOfficialContent: (await import("@/lib/community")).splitOfficialContent,
-}));
 
 function comment(overrides: Partial<PostComment> & { id: string }): PostComment {
   return {
