@@ -1,6 +1,7 @@
 import { sb, errMsg } from "./db";
 import { readSetting, writeSetting } from "./settings";
 import { readOfficialEntries, tagOfficialPost } from "./community";
+import { simulatedLikeBaseline } from "./simulated-likes";
 import { generateNpcActivity } from "./npc";
 import type { Row } from "./queries";
 
@@ -128,6 +129,9 @@ export async function autoPublish(draft: PublishDraft): Promise<PublishResult> {
     body: draft.body ?? null,
     link: draft.link ?? null,
     imageUrl: draft.imageUrl ?? null,
+    // Only new announcements get a baseline; refreshing an existing entry
+    // keeps the value it was published with.
+    simulatedLikes: simulatedLikeBaseline(ref),
   });
 
   await runNpc(draft);

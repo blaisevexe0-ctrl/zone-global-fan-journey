@@ -1,6 +1,7 @@
 import { sb } from "./db";
 import { q, type Row } from "./queries";
 import { readSetting, writeSetting } from "./settings";
+import { simulatedLikesForEntry } from "./simulated-likes";
 
 /* ------------------------------------------------------------------ *
  * Community feed, comments and reactions.
@@ -31,6 +32,11 @@ export type OfficialEntry = {
   body?: string | null;
   link?: string | null;
   imageUrl?: string | null;
+  /**
+   * Labelled simulated like baseline for announcements published after the
+   * feature shipped. Absent on older entries, which therefore render unchanged.
+   */
+  simulatedLikes?: number | null;
 };
 
 export type FeedPost = {
@@ -51,6 +57,8 @@ export type FeedPost = {
   officialLink: string | null;
   announcementAt: string | null;
   likes: number;
+  /** Simulated baseline shown separately from the real fan like count. */
+  simulatedLikes: number;
   comments: number;
   likedByMe: boolean;
   isMine: boolean;
@@ -222,6 +230,7 @@ export async function fetchFeed(userId: string | null): Promise<FeedPost[]> {
       officialLink: officialEntry ? officialEntry.link?.trim() || fallback?.link || null : null,
       announcementAt: officialEntry ? officialEntry.createdAt : null,
       likes: likeCount.get(id) ?? 0,
+      simulatedLikes: simulatedLikesForEntry(officialEntry),
       comments: commentCount.get(id) ?? 0,
       likedByMe: likedByMe.has(id),
       isMine: Boolean(userId && authorId === userId && !officialEntry),
