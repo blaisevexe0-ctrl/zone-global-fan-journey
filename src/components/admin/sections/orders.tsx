@@ -43,12 +43,12 @@ function shippingOf(row: Row): Record<string, unknown> {
 
 function customerName(row: Row): string {
   const shipping = shippingOf(row);
-  return String(shipping.name ?? shipping.fullName ?? "Guest customer");
+  return String(shipping["name"] ?? shipping["fullName"] ?? "Guest customer");
 }
 
 function customerContact(row: Row): string {
   const shipping = shippingOf(row);
-  return String(shipping.email ?? shipping.phone ?? "");
+  return String(shipping["email"] ?? shipping["phone"] ?? "");
 }
 
 const ORDER_COLUMNS: ColumnSpec[] = [
@@ -115,7 +115,7 @@ export function OrdersPanel() {
         ]}
         canCreate={false}
         canDelete={false}
-        toForm={(row) => ({ ...row, adminNote: shippingOf(row).adminNote ?? "" })}
+        toForm={(row) => ({ ...row, adminNote: shippingOf(row)["adminNote"] ?? "" })}
         toPayload={(values, row) => {
           const { adminNote, ...rest } = values;
           return { ...rest, shipping: { ...shippingOf(row), adminNote } };
@@ -237,8 +237,8 @@ function OrderDetail({ order, productName, onClose }: { order: Row; productName:
               <p><span className="text-muted-foreground">Method: </span>{String(order.payment_method ?? "—")}</p>
               <p className="break-all"><span className="text-muted-foreground">Reference: </span>{String(order.payment_reference ?? "—")}</p>
               <p><span className="text-muted-foreground">Account: </span>{String(order.user_id ?? "Guest checkout")}</p>
-              {String(shipping.adminNote ?? "").trim() !== "" && (
-                <p><span className="text-muted-foreground">Internal note: </span>{String(shipping.adminNote)}</p>
+              {String(shipping["adminNote"] ?? "").trim() !== "" && (
+                <p><span className="text-muted-foreground">Internal note: </span>{String(shipping["adminNote"])}</p>
               )}
             </div>
           </div>
