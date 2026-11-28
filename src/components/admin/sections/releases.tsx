@@ -2,6 +2,8 @@ import { Disc3 } from "lucide-react";
 import type { Row } from "@/lib/admin";
 import { dateTime } from "@/lib/format";
 import { AdminPage, CrudPanel, Notice, Pill, type ColumnSpec, type FieldSpec } from "../ui";
+import { useQueryClient } from "@tanstack/react-query";
+import { autoPublish, autoUnpublish, draftFromRow, looksPublished } from "@/lib/publish";
 
 const TYPES = ["Single", "Album", "EP", "Mixtape", "OST", "Live", "Remix"];
 const STATUSES = ["Draft", "Scheduled", "Published", "Unpublished"];
@@ -47,6 +49,8 @@ function parseLinks(raw: string): Row {
 }
 
 export function ReleasesSection() {
+  const queryClient = useQueryClient();
+
   return (
     <AdminPage eyebrow="Catalogue" title="Music Releases" description="Singles, albums and videos with covers, release dates, tracklists and streaming links.">
       <Notice title="Publishing is explicit" tone="info">
@@ -75,6 +79,15 @@ export function ReleasesSection() {
         createLabel="Add release"
         emptyLabel="No releases yet."
         invalidateKeys={["releases"]}
+        onSaved={async (row) => {
+          // Publishing a release creates exactly one feed post for it; drafts and
+          // unpublished releases hide it again instead of leaving a stale entry.
+          const status = String(row.status ?? "Draft");
+          const draft = looksPublished(status) ? draftFromRow("releases", row) : null;
+          if (draft) await autoPublish(draft);
+          else await autoUnpublish("releases", String(row.id));
+          await queryClient.invalidateQueries({ queryKey: ["community"] });
+        }}
       />
     </AdminPage>
   );

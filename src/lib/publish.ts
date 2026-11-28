@@ -125,6 +125,9 @@ export async function autoPublish(draft: PublishDraft): Promise<PublishResult> {
     title: draft.title,
     refId: ref,
     createdAt: new Date().toISOString(),
+    body: draft.body ?? null,
+    link: draft.link ?? null,
+    imageUrl: draft.imageUrl ?? null,
   });
 
   await runNpc(draft);

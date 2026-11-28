@@ -68,6 +68,7 @@ const PRODUCT_COLUMNS: ColumnSpec[] = [
 ];
 
 export function MerchSection() {
+  const queryClient = useQueryClient();
   const orders = useRows("product_orders", { column: "created_at", ascending: false });
   const orderRows = orders.data ?? [];
   const paid = orderRows.filter((row) => String(row.payment_status ?? "").toLowerCase() === "paid");
@@ -100,6 +101,14 @@ export function MerchSection() {
         createLabel="Add product"
         emptyLabel="No products yet."
         invalidateKeys={["products"]}
+        onSaved={async (row) => {
+          // A published product announces itself in the feed once; unpublishing
+          // removes it from the feed without touching the product record.
+          const draft = row.published ? draftFromRow("products", row) : null;
+          if (draft) await autoPublish(draft);
+          else await autoUnpublish("products", String(row.id));
+          await queryClient.invalidateQueries({ queryKey: ["community"] });
+        }}
       />
 
       <OrdersPanel />
