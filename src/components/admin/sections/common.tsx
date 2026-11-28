@@ -6,6 +6,24 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { errMsg } from "@/lib/db";
 import { logActivity, updateRow, useAdminRows, type OrderSpec, type Row } from "@/lib/admin";
+import { autoPublish, autoUnpublish, draftFromRow, looksPublished } from "@/lib/publish";
+
+/** Publishes the matching community feed entry for a row that just went live. */
+async function syncFeedEntry(table: string, row: Row, status: string, queryClient: ReturnType<typeof useQueryClient>) {
+  try {
+    const draft = looksPublished(status) ? draftFromRow(table, { ...row, status }) : null;
+    if (draft) {
+      const result = await autoPublish(draft);
+      if (result.created) toast.success(result.message);
+    } else {
+      await autoUnpublish(table, String(row.id));
+    }
+    await queryClient.invalidateQueries({ queryKey: ["community"] });
+    await queryClient.invalidateQueries({ queryKey: ["admin-summary"] });
+  } catch (error) {
+    toast.error(`Community feed not updated: ${errMsg(error)}`);
+  }
+}
 
 /** Inline status control that writes straight to Supabase and records an activity log. */
 export function QuickStatus({
@@ -33,6 +51,7 @@ export function QuickStatus({
     try {
       await updateRow(table, row.id, { [field]: next });
       await logActivity(`${table}.${field}`, { id: row.id, from: value, to: next });
+      if (field === "status") await syncFeedEntry(table, row, next, queryClient);
       await queryClient.invalidateQueries({ queryKey: ["admin", table] });
       for (const key of invalidateKeys) await queryClient.invalidateQueries({ queryKey: [key] });
       await queryClient.invalidateQueries({ queryKey: ["admin-summary"] });
@@ -79,6 +98,7 @@ export function PublishToggle({ table, row, on = "Upcoming", off = "Unpublished"
       const next = isLive ? off : on;
       await updateRow(table, row.id, { status: next });
       await logActivity(`${table}.${isLive ? "unpublish" : "publish"}`, { id: row.id, status: next });
+      await syncFeedEntry(table, row, next, queryClient);
       await queryClient.invalidateQueries({ queryKey: ["admin", table] });
       for (const key of invalidateKeys) await queryClient.invalidateQueries({ queryKey: [key] });
       await queryClient.invalidateQueries({ queryKey: ["admin-summary"] });
