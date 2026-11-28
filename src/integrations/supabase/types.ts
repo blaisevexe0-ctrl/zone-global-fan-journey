@@ -717,6 +717,32 @@ export type Database = {
         }
         Relationships: []
       }
+      poll_totals: {
+        Row: {
+          option_index: number
+          poll_id: string
+          votes: number
+        }
+        Insert: {
+          option_index: number
+          poll_id: string
+          votes?: number
+        }
+        Update: {
+          option_index?: number
+          poll_id?: string
+          votes?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "poll_totals_poll_id_fkey"
+            columns: ["poll_id"]
+            isOneToOne: false
+            referencedRelation: "community_polls"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       poll_votes: {
         Row: {
           created_at: string

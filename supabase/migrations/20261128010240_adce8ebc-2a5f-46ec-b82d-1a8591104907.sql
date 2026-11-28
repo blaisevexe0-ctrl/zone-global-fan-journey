@@ -1,0 +1,18 @@
+REVOKE ALL ON FUNCTION public.zone_auto_feed() FROM PUBLIC,anon,authenticated;
+REVOKE ALL ON FUNCTION public.zone_community_notify() FROM PUBLIC,anon,authenticated;
+CREATE TABLE public.poll_totals(poll_id uuid NOT NULL REFERENCES public.community_polls(id),option_index integer NOT NULL,votes bigint NOT NULL DEFAULT 0,PRIMARY KEY(poll_id,option_index));
+GRANT SELECT ON public.poll_totals TO anon,authenticated; GRANT ALL ON public.poll_totals TO service_role;
+ALTER TABLE public.poll_totals ENABLE ROW LEVEL SECURITY;
+CREATE POLICY totals_read ON public.poll_totals FOR SELECT TO anon,authenticated USING(EXISTS(SELECT 1 FROM public.community_polls WHERE id=poll_id AND status='Published'));
+CREATE OR REPLACE FUNCTION public.zone_count_vote() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN INSERT INTO public.poll_totals(poll_id,option_index,votes) VALUES(NEW.poll_id,NEW.option_index,1) ON CONFLICT(poll_id,option_index) DO UPDATE SET votes=poll_totals.votes+1; RETURN NEW; END $$;
+REVOKE ALL ON FUNCTION public.zone_count_vote() FROM PUBLIC,anon,authenticated;
+CREATE TRIGGER zone_count_vote AFTER INSERT ON public.poll_votes FOR EACH ROW EXECUTE FUNCTION public.zone_count_vote();
+CREATE OR REPLACE FUNCTION public.zone_poll_results(p_poll uuid) RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path=public AS $$ SELECT coalesce(jsonb_object_agg(option_index,votes),'{}') FROM public.poll_totals WHERE poll_id=p_poll $$;
+CREATE INDEX zone_follow_artist ON public.artist_follows(artist_id);
+CREATE INDEX zone_wishlist_product ON public.product_wishlist(product_id);
+CREATE INDEX zone_content_artist ON public.community_content(artist_id);
+CREATE INDEX zone_poll_artist ON public.community_polls(artist_id);
+CREATE INDEX zone_letter_artist ON public.fan_letters(artist_id);
+CREATE INDEX zone_review_product ON public.product_reviews(product_id);
+CREATE INDEX zone_vote_poll ON public.poll_votes(poll_id);
+CREATE INDEX zone_npc_actor ON public.npc_activity(npc_id);

@@ -1,0 +1,19 @@
+import { useEffect, useState } from 'react';
+import { Link } from '@tanstack/react-router';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { CalendarDays, Download } from 'lucide-react';
+import { Container, PageHeader, Empty, Badge } from '@/components/site/ui';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { communityQuery } from '@/lib/features';
+import { countdown } from '@/lib/feature-rules';
+import { dateTime } from '@/lib/format';
+export function Countdown({at}:{at:string}){const [now,setNow]=useState<number|null>(null);useEffect(()=>{setNow(Date.now());const id=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(id);},[]);if(now===null)return null;const d=countdown(at,now);return <p className="mt-3 font-display text-sm text-primary">{d.released?'Released':`${d.days}d ${d.hours}h ${d.minutes}m ${d.seconds}s`}</p>;}
+function downloadCalendar(title:string,at:string,description:string){const clean=(s:string)=>s.replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/[,;]/g,' ').replace(/\r/g,'');const stamp=new Date(at).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');const data=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//ZONE//Calendar//EN\r\nBEGIN:VEVENT\r\nUID:${crypto.randomUUID()}@zone\r\nDTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'')}\r\nDTSTART:${stamp}\r\nSUMMARY:${clean(title)}\r\nDESCRIPTION:${clean(description)}\r\nEND:VEVENT\r\nEND:VCALENDAR`;const url=URL.createObjectURL(new Blob([data],{type:'text/calendar'}));const a=document.createElement('a');a.href=url;a.download='zone-event.ics';a.click();URL.revokeObjectURL(url);}
+export function FanCalendar({comebacks=false}:{comebacks?:boolean}){
+ const {data}=useSuspenseQuery(communityQuery);const [month,setMonth]=useState('');
+ const content=data.content.filter(c=>!!c.event_at&&(!comebacks||c.kind==='Comeback'));
+ const year=new Date().getFullYear();const special=comebacks?[]:data.artists.flatMap(a=>[['Birthday',a.birthday],['Anniversary',a.debut_date]].flatMap(([kind,date])=>{if(!date||!/^\d{4}-\d{2}-\d{2}/.test(String(date)))return [];const event_at=`${year}-${String(date).slice(5,10)}T00:00:00+08:00`;return [{id:`${a.id}-${kind}`,title:`${a.stage_name||a.name} · ${kind}`,kind,event_at,description:'',artist_id:a.id}];}));
+ const rows=[...content,...special].filter(c=>!month||String(c.event_at).startsWith(month)).sort((a,b)=>new Date(a.event_at).getTime()-new Date(b.event_at).getTime());
+ return <><PageHeader eyebrow="OFFICIAL CALENDAR" title={comebacks?'Comebacks':'Schedules'}/><Container><div className="mb-8 flex flex-wrap items-center justify-between gap-4"><div className="flex gap-2"><Button asChild variant="outline"><Link to="/schedules">All schedules</Link></Button><Button asChild variant="outline"><Link to="/comebacks">Comebacks</Link></Button></div><Input type="month" aria-label="Filter calendar month" className="w-48" value={month} onChange={e=>setMonth(e.target.value)}/></div>{rows.length?<div className="divide-y divide-border">{rows.map(c=><article key={c.id} className="grid gap-5 py-6 sm:grid-cols-[180px_minmax(0,1fr)_auto]"><div className="text-sm text-muted-foreground"><CalendarDays className="mb-2 h-5 w-5"/>{dateTime(c.event_at,'Asia/Manila')}</div><div className="min-w-0"><Badge>{c.kind}</Badge><h2 className="mt-3 text-lg font-semibold">{c.title}</h2><p className="mt-2 whitespace-pre-line text-sm text-muted-foreground">{c.description}</p>{c.kind==='Comeback'&&<Countdown at={c.event_at}/>}</div><Button variant="outline" size="icon" title="Add to calendar" aria-label={`Add ${c.title} to calendar`} onClick={()=>downloadCalendar(c.title,c.event_at,c.description??'')}><Download/></Button></article>)}</div>:<Empty title="No schedules announced"/>}</Container></>;
+}
