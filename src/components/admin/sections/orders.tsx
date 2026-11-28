@@ -36,8 +36,6 @@ const ADDRESS_FIELDS: [string, string][] = [
   ["country", "Country"],
 ];
 
-function shippingOfUnused() {}
-
 /** Order shipping payload as a plain record; tolerates null, arrays and legacy payloads. */
 export function shippingOf(row: Row): Record<string, unknown> {
   const value = row?.shipping;
