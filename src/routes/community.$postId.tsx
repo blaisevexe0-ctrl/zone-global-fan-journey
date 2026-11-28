@@ -15,6 +15,7 @@ import {
   togglePostLike,
   type PostComment,
 } from "@/lib/community";
+import { SimulatedLikes } from "@/components/site/SimulatedLikes";
 
 export const Route = createFileRoute("/community/$postId")({
   head: () => meta("Community post", "Read the full ZONÉ community conversation."),
@@ -306,6 +307,7 @@ function PostDetail() {
                 >
                   {post.data.likedByMe ? "♥" : "♡"} {post.data.likes}
                 </button>
+                <SimulatedLikes count={post.data.simulatedLikes} />
                 <span>{totalComments} comments</span>
                 <button type="button" onClick={() => void share()} className="hover:text-foreground">
                   Share

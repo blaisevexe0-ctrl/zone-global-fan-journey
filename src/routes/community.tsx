@@ -19,6 +19,7 @@ import {
 } from "@/lib/community";
 import { npcById, readNpcActivity } from "@/lib/npc";
 import { CommentThread } from "@/components/site/CommentThread";
+import { SimulatedLikes } from "@/components/site/SimulatedLikes";
 
 export const Route = createFileRoute("/community")({
   head: () => meta("Community", "The official ZONÉ community feed — posts, reactions, comments and official announcements."),
@@ -293,6 +294,7 @@ function CommunityPage() {
                           >
                             {post.likedByMe ? "♥" : "♡"} {post.likes}
                           </button>
+                          <SimulatedLikes count={post.simulatedLikes} />
                           <button
                             type="button"
                             onClick={() => setOpenComments((current) => (current === post.id ? null : post.id))}
