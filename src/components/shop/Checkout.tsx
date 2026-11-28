@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
-import { useServerFn } from '@tanstack/react-start';
 import { Container, PageHeader, Empty } from '@/components/site/ui';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,7 +13,7 @@ import { money } from '@/lib/format';
 export function Checkout() {
   const cart = useCart();
   const products = useSuspenseQuery(shopQuery).data;
-  const fn = useServerFn(createShopOrder);
+  const fn = createShopOrder;
   const qc = useQueryClient();
   const [reference, setReference] = useState<string | null>(null);
   const [shipping, setShipping] = useState({ name: '', address: '', country: '', phone: '' });

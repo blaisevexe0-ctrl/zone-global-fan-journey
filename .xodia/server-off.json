@@ -1,0 +1,216 @@
+{
+  "version": 1,
+  "strategy": "placeholder-signed-out",
+  "items": [
+    {
+      "name": "getCommunity",
+      "kind": "database",
+      "type": "function",
+      "file": "src/lib/features.functions.ts",
+      "calledFrom": [
+        "src/lib/features.ts"
+      ],
+      "pages": [
+        "/comebacks",
+        "/community/post/$id",
+        "/gallery",
+        "/notifications",
+        "/orders",
+        "/shop",
+        "/shop/$id"
+      ],
+      "handlerOnly": false,
+      "sites": [
+        "query"
+      ],
+      "attention": "It runs code before every server feature (attachMemberBearer) that checks who is signed in, and that code doesn't come over on its own. Ask your AI to add what it does to a server task."
+    },
+    {
+      "name": "getPost",
+      "kind": "database",
+      "type": "function",
+      "file": "src/lib/features.functions.ts",
+      "calledFrom": [
+        "src/components/community/PostDetail.tsx"
+      ],
+      "pages": [
+        "/community/post/$id"
+      ],
+      "handlerOnly": false,
+      "sites": [
+        "query"
+      ],
+      "attention": "It runs code before every server feature (attachMemberBearer) that checks who is signed in, and that code doesn't come over on its own. Ask your AI to add what it does to a server task."
+    },
+    {
+      "name": "getMember",
+      "kind": "database",
+      "type": "function",
+      "file": "src/lib/features.functions.ts",
+      "calledFrom": [],
+      "pages": [],
+      "handlerOnly": false,
+      "sites": [
+        "unused"
+      ],
+      "identity": true
+    },
+    {
+      "name": "memberAction",
+      "kind": "database",
+      "type": "function",
+      "file": "src/lib/features.functions.ts",
+      "calledFrom": [
+        "src/lib/features.ts"
+      ],
+      "pages": [
+        "/comebacks",
+        "/community/post/$id",
+        "/gallery",
+        "/notifications",
+        "/orders",
+        "/shop",
+        "/shop/$id"
+      ],
+      "handlerOnly": false,
+      "sites": [
+        "query",
+        "handler"
+      ],
+      "identity": true,
+      "attention": "It runs code before every server feature (attachMemberBearer) that checks who is signed in, and that code doesn't come over on its own. Ask your AI to add what it does to a server task."
+    },
+    {
+      "name": "getAdmin",
+      "kind": "database",
+      "type": "function",
+      "file": "src/lib/features.functions.ts",
+      "calledFrom": [],
+      "pages": [],
+      "handlerOnly": false,
+      "sites": [
+        "unused"
+      ],
+      "identity": true
+    },
+    {
+      "name": "saveAdmin",
+      "kind": "database",
+      "type": "function",
+      "file": "src/lib/features.functions.ts",
+      "calledFrom": [],
+      "pages": [],
+      "handlerOnly": false,
+      "sites": [
+        "unused"
+      ]
+    },
+    {
+      "name": "reviewMembership",
+      "kind": "database",
+      "type": "function",
+      "file": "src/lib/features.functions.ts",
+      "calledFrom": [],
+      "pages": [],
+      "handlerOnly": false,
+      "sites": [
+        "unused"
+      ]
+    },
+    {
+      "name": "simulateFan",
+      "kind": "database",
+      "type": "function",
+      "file": "src/lib/features.functions.ts",
+      "calledFrom": [],
+      "pages": [],
+      "handlerOnly": false,
+      "sites": [
+        "unused"
+      ]
+    },
+    {
+      "name": "createShopOrder",
+      "kind": "database",
+      "type": "function",
+      "file": "src/lib/features.functions.ts",
+      "calledFrom": [
+        "src/components/shop/Checkout.tsx"
+      ],
+      "pages": [
+        "/checkout"
+      ],
+      "handlerOnly": false,
+      "sites": [
+        "handler"
+      ],
+      "action": true,
+      "attention": "It runs code before every server feature (attachMemberBearer) that checks who is signed in, and that code doesn't come over on its own. Ask your AI to add what it does to a server task."
+    },
+    {
+      "name": "getShop",
+      "kind": "database",
+      "type": "function",
+      "file": "src/lib/shop.functions.ts",
+      "calledFrom": [
+        "src/lib/shop.ts"
+      ],
+      "pages": [
+        "/cart",
+        "/checkout",
+        "/orders",
+        "/shop",
+        "/shop/$id"
+      ],
+      "handlerOnly": false,
+      "sites": [
+        "query"
+      ],
+      "attention": "It runs code before every server feature (attachMemberBearer) that checks who is signed in, and that code doesn't come over on its own. Ask your AI to add what it does to a server task."
+    },
+    {
+      "name": "getProductReviews",
+      "kind": "database",
+      "type": "function",
+      "file": "src/lib/shop.functions.ts",
+      "calledFrom": [
+        "src/lib/shop.ts"
+      ],
+      "pages": [
+        "/cart",
+        "/checkout",
+        "/orders",
+        "/shop",
+        "/shop/$id"
+      ],
+      "handlerOnly": false,
+      "sites": [
+        "query"
+      ],
+      "attention": "It runs code before every server feature (attachMemberBearer) that checks who is signed in, and that code doesn't come over on its own. Ask your AI to add what it does to a server task."
+    },
+    {
+      "name": "getShopAccount",
+      "kind": "database",
+      "type": "function",
+      "file": "src/lib/shop.functions.ts",
+      "calledFrom": [
+        "src/lib/shop.ts"
+      ],
+      "pages": [
+        "/cart",
+        "/checkout",
+        "/orders",
+        "/shop",
+        "/shop/$id"
+      ],
+      "handlerOnly": false,
+      "sites": [
+        "query"
+      ],
+      "attention": "It runs code before every server feature (attachMemberBearer) that checks who is signed in, and that code doesn't come over on its own. Ask your AI to add what it does to a server task."
+    }
+  ],
+  "apiCalls": [],
+  "warnings": []
+}
