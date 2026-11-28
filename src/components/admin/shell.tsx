@@ -51,6 +51,7 @@ export const ADMIN_NAV = [
   { label: "Music Releases", to: "/admin/releases", icon: Disc3 },
   { label: "Announcements", to: "/admin/announcements", icon: Megaphone },
   { label: "Community Management", to: "/admin/community", icon: Users },
+  { label: "Notifications", to: "/admin/notifications", icon: Megaphone },
   { label: "Website Content", to: "/admin/content", icon: FileText },
   { label: "Activity Logs", to: "/admin/logs", icon: History },
   { label: "Admin Settings", to: "/admin/settings", icon: Settings },
