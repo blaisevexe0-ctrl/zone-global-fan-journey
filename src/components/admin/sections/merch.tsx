@@ -3,8 +3,9 @@ import type { Row } from "@/lib/admin";
 import { dateTime, money } from "@/lib/format";
 import { AdminPage, CrudPanel, Notice, Panel, Pill, StatCard, type ColumnSpec, type FieldSpec } from "../ui";
 import { QuickStatus, useRows } from "./common";
+import { OrdersPanel } from "./orders";
 
-export const ORDER_STATUS = ["Pending", "Confirmed", "Processing", "Shipped", "Delivered", "Cancelled", "Refunded"];
+export { ORDER_STATUS } from "./orders";
 export const PRODUCT_CATEGORIES = ["Apparel", "Music", "Accessories", "Collectibles", "Digital", "Member Exclusive"];
 
 export const PRODUCT_FIELDS: FieldSpec[] = [
@@ -111,33 +112,7 @@ export function MerchSection() {
         invalidateKeys={["products"]}
       />
 
-      <CrudPanel
-        table="product_orders"
-        title="Orders"
-        description="Update fulfilment, tracking and payment verification. Customers see these statuses in their order history."
-        order={{ column: "created_at", ascending: false }}
-        fields={[
-          { key: "status", label: "Fulfilment status", type: "select", options: ORDER_STATUS },
-          { key: "payment_status", label: "Payment status", type: "select", options: ["Pending", "Processing", "Awaiting Confirmation", "Paid", "Failed", "Cancelled", "Refunded"] },
-          { key: "tracking_number", label: "Tracking number" },
-          { key: "payment_method", label: "Payment method" },
-          { key: "payment_reference", label: "Payment reference" },
-          { key: "adminNote", label: "Internal note", type: "textarea", full: true },
-        ]}
-        columns={ORDER_COLUMNS}
-        searchKeys={["order_ref", "tracking_number", "payment_reference", "status", "payment_status"]}
-        filters={[
-          { key: "status", label: "Fulfilment", options: ORDER_STATUS },
-          { key: "payment_status", label: "Payment", options: ["Pending", "Processing", "Awaiting Confirmation", "Paid", "Failed", "Cancelled", "Refunded"] },
-        ]}
-        canCreate={false}
-        toForm={(row) => ({ ...row, adminNote: row.shipping?.adminNote ?? "" })}
-        toPayload={(values, row) => {
-          const { adminNote, ...rest } = values;
-          return { ...rest, shipping: { ...(row?.shipping ?? {}), adminNote } };
-        }}
-        emptyLabel="No orders yet."
-      />
+      <OrdersPanel />
 
       <Panel title="Shipping details" description="Delivery address captured at checkout for each order.">
         {orderRows.length === 0 ? (
