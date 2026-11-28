@@ -950,6 +950,8 @@ export type Database = {
       }
       products: {
         Row: {
+          artist_id: number | null
+          availability: string
           category: string | null
           created_at: string | null
           currency: string
@@ -958,14 +960,19 @@ export type Database = {
           id: string
           image_url: string | null
           name: string
+          preorder_end: string | null
+          preorder_start: string | null
           price: number
           published: boolean
+          release_date: string | null
           status: string | null
           stock: number | null
           updated_at: string
           variants: Json
         }
         Insert: {
+          artist_id?: number | null
+          availability?: string
           category?: string | null
           created_at?: string | null
           currency?: string
@@ -974,14 +981,19 @@ export type Database = {
           id?: string
           image_url?: string | null
           name: string
+          preorder_end?: string | null
+          preorder_start?: string | null
           price: number
           published?: boolean
+          release_date?: string | null
           status?: string | null
           stock?: number | null
           updated_at?: string
           variants?: Json
         }
         Update: {
+          artist_id?: number | null
+          availability?: string
           category?: string | null
           created_at?: string | null
           currency?: string
@@ -990,14 +1002,25 @@ export type Database = {
           id?: string
           image_url?: string | null
           name?: string
+          preorder_end?: string | null
+          preorder_start?: string | null
           price?: number
           published?: boolean
+          release_date?: string | null
           status?: string | null
           stock?: number | null
           updated_at?: string
           variants?: Json
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "products_artist_id_fkey"
+            columns: ["artist_id"]
+            isOneToOne: false
+            referencedRelation: "artists"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
