@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { actionSchema, requireAdmin, type FeedPost } from './feature-rules';
 import { allowedFields, resourceFor } from './admin-resources';
+import { shopOrderSchema, validateShopItems } from './shop-rules';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 async function rows(p: PromiseLike<{data:any;error:any}>) { const {data,error}=await p; if(error) throw new Error(error.message); return data??[]; }
 function publicClient() {
@@ -77,4 +78,9 @@ export const simulateFan = createServerFn({method:'POST'}).middleware([requireSu
  if(!npc.active||!post.source_kind)throw new Error('Choose an active simulated fan and official content.');
  return rows(db.from('npc_activity').insert({npc_id:data.npcId,post_id:data.postId,reaction:data.reaction,content:data.content}));
 });
-export const createShopOrder = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({items:z.array(z.object({productId:z.string().uuid(),quantity:z.number().int().min(1).max(100),variant:z.string().optional()})).min(1),shipping:z.object({name:z.string().trim().min(1),address:z.string().trim().min(1),country:z.string().trim().min(1),phone:z.string().trim().min(1)})})).handler(async({data,context})=>rows(context.supabase.rpc('zone_create_product_order',{p_items:data.items,p_shipping:data.shipping})));
+export const createShopOrder = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(shopOrderSchema).handler(async({data,context})=>{
+ const {data:products,error}=await context.supabase.from('products').select('id,name,stock,published,currency,variants').in('id',data.items.map(i=>i.productId));
+ if(error)throw new Error(error.message);
+ validateShopItems(data.items,products??[]);
+ return rows(context.supabase.rpc('zone_create_product_order',{p_items:data.items,p_shipping:data.shipping}));
+});

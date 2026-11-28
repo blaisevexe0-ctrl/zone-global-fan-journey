@@ -1,14 +1,16 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { PageHeader, Container, Empty } from "@/components/site/ui";
+import { createFileRoute, Outlet, useMatchRoute } from "@tanstack/react-router";
+import { Shop } from '@/components/shop/Shop';
+import { shopQuery } from '@/lib/shop';
 import { meta } from "@/lib/seo";
 
 export const Route = createFileRoute("/shop")({
   head: () => meta("Shop", "Shop — ZONÉ Official"),
   
-  component: () => (
-    <>
-      <PageHeader eyebrow="ZONÉ" title="Shop" />
-      <Container><Empty title="This section is still being built" body="It will be connected to your existing records in the next build session." action={<Link to="/" className="underline">Back home</Link>} /></Container>
-    </>
-  ),
+  loader: async ({ context }) => { await context.queryClient.ensureQueryData(shopQuery); },
+  component: ShopRoute,
 });
+
+function ShopRoute() {
+  const match = useMatchRoute();
+  return <>{match({ to: '/shop', fuzzy: false }) && <Shop />}<Outlet /></>;
+}

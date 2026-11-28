@@ -34,3 +34,4 @@ use the editor.
 - Community extensions reuse posts/comments/likes and dedicated additive tables; simulated activity uses separate tables and never contributes to real engagement, orders, or revenue.
 - Administrative removal archives/unpublishes records rather than deleting existing content, preserving the project's data.
 - Community post detail uses an un-nested route so its existing public URL renders independently of the community page; private notifications live under the client-only authenticated layout to protect account access.
+- Shop uses public server catalog reads and dedicated authenticated account reads; orders reuse the transactional inventory RPC after variant/currency validation, and remain unpaid until a connected provider verifies payment.

@@ -40,7 +40,9 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TicketingRouteImport } from './routes/ticketing'
 import { Route as WorldTourRouteImport } from './routes/world-tour'
 import { Route as ZoneRouteImport } from './routes/zone'
+import { Route as AuthenticatedCheckoutRouteImport } from './routes/_authenticated/checkout'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
+import { Route as AuthenticatedOrdersRouteImport } from './routes/_authenticated/orders'
 import { Route as AnnouncementsIdRouteImport } from './routes/announcements.$id'
 import { Route as ArtistsIdRouteImport } from './routes/artists.$id'
 import { Route as ReleasesIdRouteImport } from './routes/releases.$id'
@@ -202,12 +204,22 @@ const ZoneRoute = ZoneRouteImport.update({
   path: '/zone',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedCheckoutRoute = AuthenticatedCheckoutRouteImport.update({
+  id: '/checkout',
+  path: '/checkout',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedNotificationsRoute =
   AuthenticatedNotificationsRouteImport.update({
     id: '/notifications',
     path: '/notifications',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedOrdersRoute = AuthenticatedOrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AnnouncementsIdRoute = AnnouncementsIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -270,7 +282,9 @@ export interface FileRoutesByFullPath {
   '/ticketing': typeof TicketingRoute
   '/world-tour': typeof WorldTourRoute
   '/zone': typeof ZoneRoute
+  '/checkout': typeof AuthenticatedCheckoutRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
+  '/orders': typeof AuthenticatedOrdersRoute
   '/announcements/$id': typeof AnnouncementsIdRoute
   '/artists/$id': typeof ArtistsIdRoute
   '/releases/$id': typeof ReleasesIdRoute
@@ -309,7 +323,9 @@ export interface FileRoutesByTo {
   '/ticketing': typeof TicketingRoute
   '/world-tour': typeof WorldTourRoute
   '/zone': typeof ZoneRoute
+  '/checkout': typeof AuthenticatedCheckoutRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
+  '/orders': typeof AuthenticatedOrdersRoute
   '/announcements/$id': typeof AnnouncementsIdRoute
   '/artists/$id': typeof ArtistsIdRoute
   '/releases/$id': typeof ReleasesIdRoute
@@ -350,7 +366,9 @@ export interface FileRoutesById {
   '/ticketing': typeof TicketingRoute
   '/world-tour': typeof WorldTourRoute
   '/zone': typeof ZoneRoute
+  '/_authenticated/checkout': typeof AuthenticatedCheckoutRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
+  '/_authenticated/orders': typeof AuthenticatedOrdersRoute
   '/announcements/$id': typeof AnnouncementsIdRoute
   '/artists/$id': typeof ArtistsIdRoute
   '/releases/$id': typeof ReleasesIdRoute
@@ -391,7 +409,9 @@ export interface FileRouteTypes {
     | '/ticketing'
     | '/world-tour'
     | '/zone'
+    | '/checkout'
     | '/notifications'
+    | '/orders'
     | '/announcements/$id'
     | '/artists/$id'
     | '/releases/$id'
@@ -430,7 +450,9 @@ export interface FileRouteTypes {
     | '/ticketing'
     | '/world-tour'
     | '/zone'
+    | '/checkout'
     | '/notifications'
+    | '/orders'
     | '/announcements/$id'
     | '/artists/$id'
     | '/releases/$id'
@@ -470,7 +492,9 @@ export interface FileRouteTypes {
     | '/ticketing'
     | '/world-tour'
     | '/zone'
+    | '/_authenticated/checkout'
     | '/_authenticated/notifications'
+    | '/_authenticated/orders'
     | '/announcements/$id'
     | '/artists/$id'
     | '/releases/$id'
@@ -735,11 +759,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ZoneRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/checkout': {
+      id: '/_authenticated/checkout'
+      path: '/checkout'
+      fullPath: '/checkout'
+      preLoaderRoute: typeof AuthenticatedCheckoutRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/notifications': {
       id: '/_authenticated/notifications'
       path: '/notifications'
       fullPath: '/notifications'
       preLoaderRoute: typeof AuthenticatedNotificationsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/orders': {
+      id: '/_authenticated/orders'
+      path: '/orders'
+      fullPath: '/orders'
+      preLoaderRoute: typeof AuthenticatedOrdersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/announcements/$id': {
@@ -788,11 +826,15 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedCheckoutRoute: typeof AuthenticatedCheckoutRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
+  AuthenticatedOrdersRoute: typeof AuthenticatedOrdersRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedCheckoutRoute: AuthenticatedCheckoutRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
+  AuthenticatedOrdersRoute: AuthenticatedOrdersRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

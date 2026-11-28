@@ -1,14 +1,13 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { PageHeader, Container, Empty } from "@/components/site/ui";
+import { createFileRoute } from "@tanstack/react-router";
+import { Product } from '@/components/shop/Shop';
+import { shopQuery, reviewsQuery } from '@/lib/shop';
 import { meta } from "@/lib/seo";
 
 export const Route = createFileRoute("/shop/$id")({
   head: () => meta("Product", "Product — ZONÉ Official"),
   
-  component: () => (
-    <>
-      <PageHeader eyebrow="ZONÉ" title="Product" />
-      <Container><Empty title="This section is still being built" body="It will be connected to your existing records in the next build session." action={<Link to="/" className="underline">Back home</Link>} /></Container>
-    </>
-  ),
+  loader: async ({ context, params }) => { await Promise.all([context.queryClient.ensureQueryData(shopQuery), context.queryClient.ensureQueryData(reviewsQuery(params.id))]); },
+  component: ProductRoute,
 });
+
+function ProductRoute() { const { id } = Route.useParams(); return <Product id={id} />; }
