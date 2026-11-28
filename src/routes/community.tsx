@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useMatchRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { sb, errMsg } from "@/lib/db";
@@ -22,8 +22,20 @@ import { CommentThread } from "@/components/site/CommentThread";
 
 export const Route = createFileRoute("/community")({
   head: () => meta("Community", "The official ZONÉ community feed — posts, reactions, comments and official announcements."),
-  component: CommunityPage,
+  component: CommunityRoute,
 });
+
+/**
+ * The feed and the single-post page share the /community path.
+ * Without an <Outlet /> the child route /community/$postId can never render,
+ * so a post link showed the feed while the post page (and its comments
+ * section) stayed unreachable. Same pattern as /announcements and /artists.
+ */
+function CommunityRoute() {
+  const match = useMatchRoute();
+  if (match({ to: "/community/$postId", fuzzy: true })) return <Outlet />;
+  return <CommunityPage />;
+}
 
 function useSessionUserId() {
   const { data } = useQuery({
