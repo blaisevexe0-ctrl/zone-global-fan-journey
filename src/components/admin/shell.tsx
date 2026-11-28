@@ -50,6 +50,7 @@ export const ADMIN_NAV = [
   { label: "Artists Management", to: "/admin/artists", icon: Mic2 },
   { label: "Music Releases", to: "/admin/releases", icon: Disc3 },
   { label: "Announcements", to: "/admin/announcements", icon: Megaphone },
+  { label: "Community Management", to: "/admin/community", icon: Users },
   { label: "Website Content", to: "/admin/content", icon: FileText },
   { label: "Activity Logs", to: "/admin/logs", icon: History },
   { label: "Admin Settings", to: "/admin/settings", icon: Settings },
