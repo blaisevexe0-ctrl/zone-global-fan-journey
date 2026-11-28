@@ -29,6 +29,7 @@ import { Route as MiniAlbumsRouteImport } from './routes/mini-albums'
 import { Route as MusicRouteImport } from './routes/music'
 import { Route as MusicVideosRouteImport } from './routes/music-videos'
 import { Route as NewsRouteImport } from './routes/news'
+import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SchedulesRouteImport } from './routes/schedules'
@@ -51,6 +52,7 @@ import { Route as AdminLocationsRouteImport } from './routes/admin/locations'
 import { Route as AdminLogsRouteImport } from './routes/admin/logs'
 import { Route as AdminMembershipRouteImport } from './routes/admin/membership'
 import { Route as AdminMerchRouteImport } from './routes/admin/merch'
+import { Route as AdminNotificationsRouteImport } from './routes/admin/notifications'
 import { Route as AdminPaymentsRouteImport } from './routes/admin/payments'
 import { Route as AdminReleasesRouteImport } from './routes/admin/releases'
 import { Route as AdminReservationsRouteImport } from './routes/admin/reservations'
@@ -165,6 +167,11 @@ const NewsRoute = NewsRouteImport.update({
   path: '/news',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NotificationsRoute = NotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
@@ -275,6 +282,11 @@ const AdminMerchRoute = AdminMerchRouteImport.update({
   path: '/merch',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminNotificationsRoute = AdminNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminPaymentsRoute = AdminPaymentsRouteImport.update({
   id: '/payments',
   path: '/payments',
@@ -362,6 +374,7 @@ export interface FileRoutesByFullPath {
   '/music': typeof MusicRoute
   '/music-videos': typeof MusicVideosRoute
   '/news': typeof NewsRoute
+  '/notifications': typeof NotificationsRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/schedules': typeof SchedulesRoute
@@ -383,6 +396,7 @@ export interface FileRoutesByFullPath {
   '/admin/logs': typeof AdminLogsRoute
   '/admin/membership': typeof AdminMembershipRoute
   '/admin/merch': typeof AdminMerchRoute
+  '/admin/notifications': typeof AdminNotificationsRoute
   '/admin/payments': typeof AdminPaymentsRoute
   '/admin/releases': typeof AdminReleasesRoute
   '/admin/reservations': typeof AdminReservationsRoute
@@ -418,6 +432,7 @@ export interface FileRoutesByTo {
   '/music': typeof MusicRoute
   '/music-videos': typeof MusicVideosRoute
   '/news': typeof NewsRoute
+  '/notifications': typeof NotificationsRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/schedules': typeof SchedulesRoute
@@ -439,6 +454,7 @@ export interface FileRoutesByTo {
   '/admin/logs': typeof AdminLogsRoute
   '/admin/membership': typeof AdminMembershipRoute
   '/admin/merch': typeof AdminMerchRoute
+  '/admin/notifications': typeof AdminNotificationsRoute
   '/admin/payments': typeof AdminPaymentsRoute
   '/admin/releases': typeof AdminReleasesRoute
   '/admin/reservations': typeof AdminReservationsRoute
@@ -476,6 +492,7 @@ export interface FileRoutesById {
   '/music': typeof MusicRoute
   '/music-videos': typeof MusicVideosRoute
   '/news': typeof NewsRoute
+  '/notifications': typeof NotificationsRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/schedules': typeof SchedulesRoute
@@ -497,6 +514,7 @@ export interface FileRoutesById {
   '/admin/logs': typeof AdminLogsRoute
   '/admin/membership': typeof AdminMembershipRoute
   '/admin/merch': typeof AdminMerchRoute
+  '/admin/notifications': typeof AdminNotificationsRoute
   '/admin/payments': typeof AdminPaymentsRoute
   '/admin/releases': typeof AdminReleasesRoute
   '/admin/reservations': typeof AdminReservationsRoute
@@ -535,6 +553,7 @@ export interface FileRouteTypes {
     | '/music'
     | '/music-videos'
     | '/news'
+    | '/notifications'
     | '/privacy'
     | '/reset-password'
     | '/schedules'
@@ -556,6 +575,7 @@ export interface FileRouteTypes {
     | '/admin/logs'
     | '/admin/membership'
     | '/admin/merch'
+    | '/admin/notifications'
     | '/admin/payments'
     | '/admin/releases'
     | '/admin/reservations'
@@ -591,6 +611,7 @@ export interface FileRouteTypes {
     | '/music'
     | '/music-videos'
     | '/news'
+    | '/notifications'
     | '/privacy'
     | '/reset-password'
     | '/schedules'
@@ -612,6 +633,7 @@ export interface FileRouteTypes {
     | '/admin/logs'
     | '/admin/membership'
     | '/admin/merch'
+    | '/admin/notifications'
     | '/admin/payments'
     | '/admin/releases'
     | '/admin/reservations'
@@ -648,6 +670,7 @@ export interface FileRouteTypes {
     | '/music'
     | '/music-videos'
     | '/news'
+    | '/notifications'
     | '/privacy'
     | '/reset-password'
     | '/schedules'
@@ -669,6 +692,7 @@ export interface FileRouteTypes {
     | '/admin/logs'
     | '/admin/membership'
     | '/admin/merch'
+    | '/admin/notifications'
     | '/admin/payments'
     | '/admin/releases'
     | '/admin/reservations'
@@ -706,6 +730,7 @@ export interface RootRouteChildren {
   MusicRoute: typeof MusicRoute
   MusicVideosRoute: typeof MusicVideosRoute
   NewsRoute: typeof NewsRoute
+  NotificationsRoute: typeof NotificationsRoute
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SchedulesRoute: typeof SchedulesRoute
@@ -859,6 +884,13 @@ declare module '@tanstack/react-router' {
       path: '/news'
       fullPath: '/news'
       preLoaderRoute: typeof NewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notifications': {
+      id: '/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof NotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -1015,6 +1047,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminMerchRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/notifications': {
+      id: '/admin/notifications'
+      path: '/notifications'
+      fullPath: '/admin/notifications'
+      preLoaderRoute: typeof AdminNotificationsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/payments': {
       id: '/admin/payments'
       path: '/payments'
@@ -1122,6 +1161,7 @@ interface AdminRouteChildren {
   AdminLogsRoute: typeof AdminLogsRoute
   AdminMembershipRoute: typeof AdminMembershipRoute
   AdminMerchRoute: typeof AdminMerchRoute
+  AdminNotificationsRoute: typeof AdminNotificationsRoute
   AdminPaymentsRoute: typeof AdminPaymentsRoute
   AdminReleasesRoute: typeof AdminReleasesRoute
   AdminReservationsRoute: typeof AdminReservationsRoute
@@ -1145,6 +1185,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminLogsRoute: AdminLogsRoute,
   AdminMembershipRoute: AdminMembershipRoute,
   AdminMerchRoute: AdminMerchRoute,
+  AdminNotificationsRoute: AdminNotificationsRoute,
   AdminPaymentsRoute: AdminPaymentsRoute,
   AdminReleasesRoute: AdminReleasesRoute,
   AdminReservationsRoute: AdminReservationsRoute,
@@ -1223,6 +1264,7 @@ const rootRouteChildren: RootRouteChildren = {
   MusicRoute: MusicRoute,
   MusicVideosRoute: MusicVideosRoute,
   NewsRoute: NewsRoute,
+  NotificationsRoute: NotificationsRoute,
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SchedulesRoute: SchedulesRoute,
