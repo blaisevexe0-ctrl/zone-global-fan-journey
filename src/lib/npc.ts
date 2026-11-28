@@ -97,7 +97,12 @@ function hash(input: string): number {
 }
 
 function pick<T>(items: T[], seed: number, offset: number): T {
-  return items[(seed + offset * 7919) % items.length];
+  const index = (seed + offset * 7919) % items.length;
+  const value = items[index];
+  if (value !== undefined) return value;
+  const first = items[0];
+  if (first === undefined) throw new Error("pick() needs at least one candidate");
+  return first;
 }
 
 const TEMPLATES: Record<string, string[]> = {
@@ -152,7 +157,7 @@ export async function generateNpcActivity(input: GenerateInput): Promise<NpcActi
   if (existing.some((row) => row.refId === input.refId && row.refType === input.refType)) return [];
 
   const seed = hash(`${input.refType}:${input.refId}`);
-  const templates = TEMPLATES[input.refType] ?? TEMPLATES["announcement"];
+  const templates: string[] = TEMPLATES[input.refType] ?? TEMPLATES["announcement"] ?? ["{label}"];
   const createdAt = new Date().toISOString();
   const created: NpcActivity[] = [];
 
