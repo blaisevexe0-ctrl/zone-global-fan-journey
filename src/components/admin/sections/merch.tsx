@@ -1,8 +1,8 @@
 import { ShoppingBag } from "lucide-react";
 import type { Row } from "@/lib/admin";
-import { dateTime, money } from "@/lib/format";
+import { money } from "@/lib/format";
 import { AdminPage, CrudPanel, Notice, Panel, Pill, StatCard, type ColumnSpec, type FieldSpec } from "../ui";
-import { QuickStatus, useRows } from "./common";
+import { useRows } from "./common";
 import { OrdersPanel } from "./orders";
 
 export { ORDER_STATUS } from "./orders";
@@ -65,16 +65,6 @@ const PRODUCT_COLUMNS: ColumnSpec[] = [
   { key: "price", label: "Price", render: (row) => money(Number(row.price ?? 0), String(row.currency ?? "PHP")) },
   { key: "stock", label: "Stock", render: (row) => (row.stock == null ? "—" : Number(row.stock).toLocaleString()) },
   { key: "published", label: "Shop", render: (row) => <Pill tone={row.published ? "success" : "neutral"}>{row.published ? "Published" : "Draft"}</Pill> },
-];
-
-const ORDER_COLUMNS: ColumnSpec[] = [
-  { key: "order_ref", label: "Order", render: (row) => <span className="font-mono text-xs font-semibold">{String(row.order_ref ?? "—")}</span> },
-  { key: "quantity", label: "Qty", render: (row) => String(row.quantity ?? 1) },
-  { key: "total_amount", label: "Total", render: (row) => money(Number(row.total_amount ?? 0)) },
-  { key: "payment_status", label: "Payment", render: (row) => <QuickStatus table="product_orders" row={row} field="payment_status" options={["Pending", "Processing", "Awaiting Confirmation", "Paid", "Failed", "Cancelled", "Refunded"]} label="Payment status" /> },
-  { key: "status", label: "Fulfilment", render: (row) => <QuickStatus table="product_orders" row={row} field="status" options={ORDER_STATUS} label="Order status" /> },
-  { key: "tracking_number", label: "Tracking", render: (row) => <span className="font-mono text-xs">{String(row.tracking_number ?? "—")}</span> },
-  { key: "created_at", label: "Ordered", render: (row) => <span className="text-xs text-muted-foreground">{dateTime(row.created_at)}</span> },
 ];
 
 export function MerchSection() {
