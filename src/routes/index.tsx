@@ -2,6 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { announcementsQuery, eventsQuery, productsQuery, releasesQuery, artistsQuery } from "@/lib/queries";
 import { homeQuery } from "@/components/site/Footer";
+import { useHeroBanner } from "@/lib/hero-banner";
+import { HeroBannerImage } from "@/components/site/HeroBanner";
 import { Container, Empty, SectionTitle, Artwork } from "@/components/site/ui";
 import { EventCard, ProductCard, ReleaseCard } from "@/components/site/cards";
 import { Button } from "@/components/ui/button";
@@ -25,6 +27,7 @@ const more = (to: string) => <Button asChild variant="ghost" size="sm"><Link to=
 
 function Home() {
   const home = useQuery(homeQuery).data ?? {};
+  const hero = useHeroBanner();
   const show = (k: string) => (home["showSections"]?.[k] ?? true) as boolean;
   const events = useQuery(eventsQuery).data ?? [];
   const upcoming = events.filter((e) => new Date(e["event_date"]) > new Date() && e["status"] !== "Cancelled");
@@ -37,22 +40,14 @@ function Home() {
   return (
     <>
       <section className="relative isolate flex min-h-[86vh] items-end overflow-hidden border-b border-border">
-        {home["heroImage"] ? (
-          <img src={home["heroImage"]} alt="" fetchPriority="high" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-60" />
-        ) : (
-          <div className="absolute inset-0 -z-10 bg-hero-glow" aria-hidden>
-            <div className="absolute inset-0 grain" />
-            <div className="absolute left-1/2 top-1/3 h-[60vmin] w-[60vmin] -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary/20" />
-            <div className="absolute left-1/2 top-1/3 h-[42vmin] w-[42vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-chrome opacity-10 blur-3xl" />
-          </div>
-        )}
+        <HeroBannerImage src={hero.image} fallbackSrc={hero.fallbackImage} />
         <div className="absolute inset-0 -z-10 bg-linear-to-t from-background via-background/40 to-transparent" />
         <div className="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6 md:pb-24">
           <p className="mb-4 text-xs font-semibold uppercase tracking-[0.4em] text-muted-foreground">CM ENTERTAINMENT presents</p>
-          <h1 className="animate-rise font-display text-6xl font-black uppercase leading-none text-chrome sm:text-8xl md:text-9xl">{home["heroTitle"] ?? "ZONÉ BOY"}</h1>
-          <p className="mt-5 max-w-xl text-lg text-muted-foreground">{home["heroSubtitle"] ?? "WORLD TOUR 2026"}</p>
+          <h1 className="animate-rise font-display text-6xl font-black uppercase leading-none text-chrome sm:text-8xl md:text-9xl">{hero.title || "ZONÉ BOY"}</h1>
+          <p className="mt-5 max-w-xl text-lg text-muted-foreground">{hero.subtitle || "WORLD TOUR 2026"}</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button asChild size="lg" className="bg-chrome font-semibold uppercase tracking-widest text-primary-foreground"><Link to="/world-tour">{home["heroCta"] ?? "Explore the World Tour"}</Link></Button>
+            <Button asChild size="lg" className="bg-chrome font-semibold uppercase tracking-widest text-primary-foreground"><Link to="/world-tour">{hero.ctaLabel || "Explore the World Tour"}</Link></Button>
             <Button asChild size="lg" variant="outline" className="uppercase tracking-widest"><Link to="/ticketing">Get tickets</Link></Button>
           </div>
         </div>

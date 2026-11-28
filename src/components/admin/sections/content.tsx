@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { FileText, Save } from "lucide-react";
 import { toast } from "sonner";
 import { useSiteSetting, type Row } from "@/lib/admin";
@@ -29,14 +30,17 @@ export function ContentSection() {
   const contact = useSiteSetting("admin.content.contact", CONTACT_DEFAULTS);
   const socials = useSiteSetting("admin.content.socials", { items: [] as Row[] });
   const [editing, setEditing] = useState<string | null>(null);
+  const qc = useQueryClient();
 
   async function save(key: "hero" | "about" | "contact", values: Row) {
     const store = key === "hero" ? hero : key === "about" ? about : contact;
     try {
       await store.save({ ...(store.value as Row), ...values });
+      if (key === "hero") await qc.invalidateQueries({ queryKey: ["site", "hero-banner"] });
       setEditing(null);
-      toast.success("Content saved");
+      toast.success(key === "hero" ? "Hero banner published" : "Content saved");
     } catch (error) {
+      // The stored banner is untouched, so the site keeps showing it.
       toast.error(errMsg(error));
     }
   }
@@ -47,8 +51,8 @@ export function ContentSection() {
       title="Website Content Management"
       description="Control the hero, about section, contact details and social links used across the public site."
     >
-      <Notice title="Changes save immediately" tone="info">
-        Content is stored in Supabase site_settings and is available to the site right away. Only published sections appear to visitors.
+      <Notice title="Uploads publish automatically" tone="info">
+        Uploading a hero banner stores the file in Supabase Storage and saves its reference to site_settings as soon as you press "Save hero". The homepage shows the newest banner on desktop and mobile, and keeps the previous banner if an upload fails. No code changes or rebuilds are needed.
       </Notice>
 
       <Panel title="Homepage hero" description="The first thing fans see." actions={<Button size="sm" variant="outline" onClick={() => setEditing(editing === "hero" ? null : "hero")}>{editing === "hero" ? "Close" : "Edit hero"}</Button>}>
@@ -58,6 +62,14 @@ export function ContentSection() {
           <Line label="Subtitle" value={hero.value.subtitle} />
           <Line label="Button" value={`${hero.value.ctaLabel} → ${hero.value.ctaHref}`} />
         </div>
+        {hero.value.image ? (
+          <figure className="mt-4">
+            <img src={String(hero.value.image)} alt="Current hero banner" className="h-28 w-full max-w-sm rounded-lg border border-border object-cover" />
+            <figcaption className="mt-1.5 text-xs text-muted-foreground">Live on the homepage</figcaption>
+          </figure>
+        ) : (
+          <p className="mt-4 text-xs text-muted-foreground">No banner uploaded yet — the homepage shows the default gradient backdrop.</p>
+        )}
         {editing === "hero" && (
           <div className="mt-4 border-t border-border pt-4">
             <RecordForm
