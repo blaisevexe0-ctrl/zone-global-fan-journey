@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
@@ -18,12 +19,14 @@ import { Route as AnnouncementsRouteImport } from './routes/announcements'
 import { Route as ArtistsRouteImport } from './routes/artists'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CartRouteImport } from './routes/cart'
+import { Route as ComebacksRouteImport } from './routes/comebacks'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DiscographyRouteImport } from './routes/discography'
 import { Route as EventsRouteImport } from './routes/events'
 import { Route as FanclubRouteImport } from './routes/fanclub'
 import { Route as FaqRouteImport } from './routes/faq'
+import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as MembershipRouteImport } from './routes/membership'
 import { Route as MiniAlbumsRouteImport } from './routes/mini-albums'
 import { Route as MusicRouteImport } from './routes/music'
@@ -37,15 +40,21 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TicketingRouteImport } from './routes/ticketing'
 import { Route as WorldTourRouteImport } from './routes/world-tour'
 import { Route as ZoneRouteImport } from './routes/zone'
+import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AnnouncementsIdRouteImport } from './routes/announcements.$id'
 import { Route as ArtistsIdRouteImport } from './routes/artists.$id'
 import { Route as ReleasesIdRouteImport } from './routes/releases.$id'
 import { Route as ShopIdRouteImport } from './routes/shop.$id'
 import { Route as TourEventIdRouteImport } from './routes/tour.$eventId'
+import { Route as CommunityPostIdRouteImport } from './routes/community_.post.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -88,6 +97,11 @@ const CartRoute = CartRouteImport.update({
   path: '/cart',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ComebacksRoute = ComebacksRouteImport.update({
+  id: '/comebacks',
+  path: '/comebacks',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CommunityRoute = CommunityRouteImport.update({
   id: '/community',
   path: '/community',
@@ -116,6 +130,11 @@ const FanclubRoute = FanclubRouteImport.update({
 const FaqRoute = FaqRouteImport.update({
   id: '/faq',
   path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GalleryRoute = GalleryRouteImport.update({
+  id: '/gallery',
+  path: '/gallery',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MembershipRoute = MembershipRouteImport.update({
@@ -183,6 +202,12 @@ const ZoneRoute = ZoneRouteImport.update({
   path: '/zone',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedNotificationsRoute =
+  AuthenticatedNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AnnouncementsIdRoute = AnnouncementsIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -208,6 +233,11 @@ const TourEventIdRoute = TourEventIdRouteImport.update({
   path: '/tour/$eventId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CommunityPostIdRoute = CommunityPostIdRouteImport.update({
+  id: '/community_/post/$id',
+  path: '/community/post/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -219,12 +249,14 @@ export interface FileRoutesByFullPath {
   '/artists': typeof ArtistsRouteWithChildren
   '/auth': typeof AuthRoute
   '/cart': typeof CartRoute
+  '/comebacks': typeof ComebacksRoute
   '/community': typeof CommunityRoute
   '/contact': typeof ContactRoute
   '/discography': typeof DiscographyRoute
   '/events': typeof EventsRoute
   '/fanclub': typeof FanclubRoute
   '/faq': typeof FaqRoute
+  '/gallery': typeof GalleryRoute
   '/membership': typeof MembershipRoute
   '/mini-albums': typeof MiniAlbumsRoute
   '/music': typeof MusicRoute
@@ -238,11 +270,13 @@ export interface FileRoutesByFullPath {
   '/ticketing': typeof TicketingRoute
   '/world-tour': typeof WorldTourRoute
   '/zone': typeof ZoneRoute
+  '/notifications': typeof AuthenticatedNotificationsRoute
   '/announcements/$id': typeof AnnouncementsIdRoute
   '/artists/$id': typeof ArtistsIdRoute
   '/releases/$id': typeof ReleasesIdRoute
   '/shop/$id': typeof ShopIdRoute
   '/tour/$eventId': typeof TourEventIdRoute
+  '/community/post/$id': typeof CommunityPostIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -254,12 +288,14 @@ export interface FileRoutesByTo {
   '/artists': typeof ArtistsRouteWithChildren
   '/auth': typeof AuthRoute
   '/cart': typeof CartRoute
+  '/comebacks': typeof ComebacksRoute
   '/community': typeof CommunityRoute
   '/contact': typeof ContactRoute
   '/discography': typeof DiscographyRoute
   '/events': typeof EventsRoute
   '/fanclub': typeof FanclubRoute
   '/faq': typeof FaqRoute
+  '/gallery': typeof GalleryRoute
   '/membership': typeof MembershipRoute
   '/mini-albums': typeof MiniAlbumsRoute
   '/music': typeof MusicRoute
@@ -273,15 +309,18 @@ export interface FileRoutesByTo {
   '/ticketing': typeof TicketingRoute
   '/world-tour': typeof WorldTourRoute
   '/zone': typeof ZoneRoute
+  '/notifications': typeof AuthenticatedNotificationsRoute
   '/announcements/$id': typeof AnnouncementsIdRoute
   '/artists/$id': typeof ArtistsIdRoute
   '/releases/$id': typeof ReleasesIdRoute
   '/shop/$id': typeof ShopIdRoute
   '/tour/$eventId': typeof TourEventIdRoute
+  '/community/post/$id': typeof CommunityPostIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
@@ -290,12 +329,14 @@ export interface FileRoutesById {
   '/artists': typeof ArtistsRouteWithChildren
   '/auth': typeof AuthRoute
   '/cart': typeof CartRoute
+  '/comebacks': typeof ComebacksRoute
   '/community': typeof CommunityRoute
   '/contact': typeof ContactRoute
   '/discography': typeof DiscographyRoute
   '/events': typeof EventsRoute
   '/fanclub': typeof FanclubRoute
   '/faq': typeof FaqRoute
+  '/gallery': typeof GalleryRoute
   '/membership': typeof MembershipRoute
   '/mini-albums': typeof MiniAlbumsRoute
   '/music': typeof MusicRoute
@@ -309,11 +350,13 @@ export interface FileRoutesById {
   '/ticketing': typeof TicketingRoute
   '/world-tour': typeof WorldTourRoute
   '/zone': typeof ZoneRoute
+  '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/announcements/$id': typeof AnnouncementsIdRoute
   '/artists/$id': typeof ArtistsIdRoute
   '/releases/$id': typeof ReleasesIdRoute
   '/shop/$id': typeof ShopIdRoute
   '/tour/$eventId': typeof TourEventIdRoute
+  '/community_/post/$id': typeof CommunityPostIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -327,12 +370,14 @@ export interface FileRouteTypes {
     | '/artists'
     | '/auth'
     | '/cart'
+    | '/comebacks'
     | '/community'
     | '/contact'
     | '/discography'
     | '/events'
     | '/fanclub'
     | '/faq'
+    | '/gallery'
     | '/membership'
     | '/mini-albums'
     | '/music'
@@ -346,11 +391,13 @@ export interface FileRouteTypes {
     | '/ticketing'
     | '/world-tour'
     | '/zone'
+    | '/notifications'
     | '/announcements/$id'
     | '/artists/$id'
     | '/releases/$id'
     | '/shop/$id'
     | '/tour/$eventId'
+    | '/community/post/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -362,12 +409,14 @@ export interface FileRouteTypes {
     | '/artists'
     | '/auth'
     | '/cart'
+    | '/comebacks'
     | '/community'
     | '/contact'
     | '/discography'
     | '/events'
     | '/fanclub'
     | '/faq'
+    | '/gallery'
     | '/membership'
     | '/mini-albums'
     | '/music'
@@ -381,14 +430,17 @@ export interface FileRouteTypes {
     | '/ticketing'
     | '/world-tour'
     | '/zone'
+    | '/notifications'
     | '/announcements/$id'
     | '/artists/$id'
     | '/releases/$id'
     | '/shop/$id'
     | '/tour/$eventId'
+    | '/community/post/$id'
   id:
     | '__root__'
     | '/'
+    | '/_authenticated'
     | '/about'
     | '/account'
     | '/admin'
@@ -397,12 +449,14 @@ export interface FileRouteTypes {
     | '/artists'
     | '/auth'
     | '/cart'
+    | '/comebacks'
     | '/community'
     | '/contact'
     | '/discography'
     | '/events'
     | '/fanclub'
     | '/faq'
+    | '/gallery'
     | '/membership'
     | '/mini-albums'
     | '/music'
@@ -416,15 +470,18 @@ export interface FileRouteTypes {
     | '/ticketing'
     | '/world-tour'
     | '/zone'
+    | '/_authenticated/notifications'
     | '/announcements/$id'
     | '/artists/$id'
     | '/releases/$id'
     | '/shop/$id'
     | '/tour/$eventId'
+    | '/community_/post/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
   AccountRoute: typeof AccountRoute
   AdminRoute: typeof AdminRoute
@@ -433,12 +490,14 @@ export interface RootRouteChildren {
   ArtistsRoute: typeof ArtistsRouteWithChildren
   AuthRoute: typeof AuthRoute
   CartRoute: typeof CartRoute
+  ComebacksRoute: typeof ComebacksRoute
   CommunityRoute: typeof CommunityRoute
   ContactRoute: typeof ContactRoute
   DiscographyRoute: typeof DiscographyRoute
   EventsRoute: typeof EventsRoute
   FanclubRoute: typeof FanclubRoute
   FaqRoute: typeof FaqRoute
+  GalleryRoute: typeof GalleryRoute
   MembershipRoute: typeof MembershipRoute
   MiniAlbumsRoute: typeof MiniAlbumsRoute
   MusicRoute: typeof MusicRoute
@@ -454,6 +513,7 @@ export interface RootRouteChildren {
   ZoneRoute: typeof ZoneRoute
   ReleasesIdRoute: typeof ReleasesIdRoute
   TourEventIdRoute: typeof TourEventIdRoute
+  CommunityPostIdRoute: typeof CommunityPostIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -463,6 +523,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -521,6 +588,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CartRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/comebacks': {
+      id: '/comebacks'
+      path: '/comebacks'
+      fullPath: '/comebacks'
+      preLoaderRoute: typeof ComebacksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/community': {
       id: '/community'
       path: '/community'
@@ -561,6 +635,13 @@ declare module '@tanstack/react-router' {
       path: '/faq'
       fullPath: '/faq'
       preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gallery': {
+      id: '/gallery'
+      path: '/gallery'
+      fullPath: '/gallery'
+      preLoaderRoute: typeof GalleryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/membership': {
@@ -654,6 +735,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ZoneRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/notifications': {
+      id: '/_authenticated/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof AuthenticatedNotificationsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/announcements/$id': {
       id: '/announcements/$id'
       path: '/$id'
@@ -689,8 +777,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TourEventIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/community_/post/$id': {
+      id: '/community_/post/$id'
+      path: '/community/post/$id'
+      fullPath: '/community/post/$id'
+      preLoaderRoute: typeof CommunityPostIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
+
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
 interface AnnouncementsRouteChildren {
   AnnouncementsIdRoute: typeof AnnouncementsIdRoute
@@ -727,6 +833,7 @@ const ShopRouteWithChildren = ShopRoute._addFileChildren(ShopRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AboutRoute: AboutRoute,
   AccountRoute: AccountRoute,
   AdminRoute: AdminRoute,
@@ -735,12 +842,14 @@ const rootRouteChildren: RootRouteChildren = {
   ArtistsRoute: ArtistsRouteWithChildren,
   AuthRoute: AuthRoute,
   CartRoute: CartRoute,
+  ComebacksRoute: ComebacksRoute,
   CommunityRoute: CommunityRoute,
   ContactRoute: ContactRoute,
   DiscographyRoute: DiscographyRoute,
   EventsRoute: EventsRoute,
   FanclubRoute: FanclubRoute,
   FaqRoute: FaqRoute,
+  GalleryRoute: GalleryRoute,
   MembershipRoute: MembershipRoute,
   MiniAlbumsRoute: MiniAlbumsRoute,
   MusicRoute: MusicRoute,
@@ -756,6 +865,7 @@ const rootRouteChildren: RootRouteChildren = {
   ZoneRoute: ZoneRoute,
   ReleasesIdRoute: ReleasesIdRoute,
   TourEventIdRoute: TourEventIdRoute,
+  CommunityPostIdRoute: CommunityPostIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
