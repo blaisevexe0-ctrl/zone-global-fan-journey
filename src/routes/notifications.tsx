@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Bell, BellOff, CheckCheck, Trash2 } from "lucide-react";
@@ -21,6 +21,13 @@ function NotificationsPage() {
   const qc = useQueryClient();
   const userId = user.data?.id;
   const [filter, setFilter] = useState<"all" | "unread">("all");
+  // Auth state resolves differently on the server (pending) and the client (session
+  // restored from storage), so the first paint must not depend on it. Rendering the
+  // loading state until mount keeps server HTML and the hydration pass identical.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const notifications = useQuery({
     queryKey: ["notifications", userId],
@@ -68,7 +75,9 @@ function NotificationsPage() {
     <>
       <PageHeader eyebrow="My Account" title="Notifications" subtitle="Releases, tours, orders and membership updates addressed to you." />
       <Container className="max-w-3xl">
-        {!user.isLoading && !userId ? (
+        {!mounted ? (
+          <Loading label="Loading notifications" />
+        ) : !user.isLoading && !userId ? (
           <Empty
             title="Sign in to see your notifications"
             body="Notifications are private to your account."
