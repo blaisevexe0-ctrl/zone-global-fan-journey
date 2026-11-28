@@ -13,8 +13,28 @@ export const Route = createFileRoute("/announcements/$id")({
 
 function Ann() {
   const { id } = Route.useParams();
-  const { data, isLoading } = useQuery({ queryKey: ["ann", id], queryFn: () => q<Row | null>(sb.from("Announcement").select("*").eq("id", Number(id) || 0).maybeSingle()) });
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: ["ann", id],
+    queryFn: () =>
+      q<Row | null>(
+        sb.from("Announcement").select("*").eq("id", Number(id) || 0).eq("Status", "Published").maybeSingle(),
+      ),
+  });
   if (isLoading) return <Loading />;
+  if (isError)
+    return (
+      <Container>
+        <Empty
+          title="Could not load this announcement"
+          body="The connection was interrupted. Please try again."
+          action={
+            <button type="button" onClick={() => void refetch()} className="underline">
+              Retry
+            </button>
+          }
+        />
+      </Container>
+    );
   if (!data) return <Container><Empty title="Announcement not found" action={<Link to="/announcements" className="underline">All announcements</Link>} /></Container>;
   return (
     <Container className="max-w-3xl">

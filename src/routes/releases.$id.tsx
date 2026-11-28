@@ -11,13 +11,50 @@ export const Route = createFileRoute("/releases/$id")({
   component: Release,
 });
 
+type Track = string | { title: string; duration?: string };
+
+/** Tracklists arrive either as a JSON array or as JSON/plain text, so normalize both shapes. */
+function normalizeTracks(value: unknown): Track[] {
+  if (Array.isArray(value)) return value as Track[];
+  if (typeof value === "string" && value.trim()) {
+    const text = value.trim();
+    if (text.startsWith("[")) {
+      try {
+        const parsed: unknown = JSON.parse(text);
+        if (Array.isArray(parsed)) return parsed as Track[];
+      } catch {
+        // fall back to splitting lines
+      }
+    }
+    return text
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+  }
+  return [];
+}
+
+/** Streaming links arrive as a JSON object or as a JSON string; never throw on malformed data. */
+function normalizeLinks(value: unknown): Record<string, string> {
+  if (value && typeof value === "object" && !Array.isArray(value)) return value as Record<string, string>;
+  if (typeof value === "string" && value.trim().startsWith("{")) {
+    try {
+      const parsed: unknown = JSON.parse(value);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed as Record<string, string>;
+    } catch {
+      // ignore malformed JSON
+    }
+  }
+  return {};
+}
+
 function Release() {
   const { id } = Route.useParams();
   const { data, isLoading } = useQuery({ queryKey: ["release", id], queryFn: () => q<Row | null>(sb.from("releases").select("*").eq("id", id).maybeSingle()) });
   if (isLoading) return <Loading />;
   if (!data) return <Container><Empty title="Release not found" action={<Link to="/music" className="underline">Back to music</Link>} /></Container>;
-  const tracks = (data["tracklist"] ?? []) as (string | { title: string; duration?: string })[];
-  const links = Object.entries((data["streaming_links"] ?? {}) as Record<string, string>).filter(([, v]) => v);
+  const tracks = normalizeTracks(data["tracklist"]);
+  const links = Object.entries(normalizeLinks(data["streaming_links"])).filter(([, v]) => v);
   return (
     <Container className="grid gap-10 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <div className="aspect-square overflow-hidden rounded-lg border border-border"><Artwork src={data["cover_url"]} alt={`${data["title"]} cover`} label={data["title"]} /></div>
