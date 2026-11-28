@@ -12,7 +12,6 @@ import {
   fetchComments,
   fetchPost,
   sharePost,
-  toggleCommentLike,
   togglePostLike,
   type PostComment,
 } from "@/lib/community";
@@ -113,21 +112,6 @@ function CommentNode({ comment, userId, depth, onChanged, onError }: CommentNode
     }
   }
 
-  async function like() {
-    if (!userId) {
-      onError("Sign in to react to comments.");
-      return;
-    }
-    try {
-      await toggleCommentLike(comment.id, userId);
-      await onChanged();
-    } catch (caught) {
-      onError(
-        `Comment reactions are stored in the site settings table, which only administrators can write. ${errMsg(caught)}`,
-      );
-    }
-  }
-
   return (
     <li className={depth > 0 ? "border-l border-border pl-4" : ""}>
       <div className="flex items-start gap-3 py-3">
@@ -163,9 +147,6 @@ function CommentNode({ comment, userId, depth, onChanged, onError }: CommentNode
           )}
 
           <div className="mt-2 flex flex-wrap items-center gap-4 text-[10px] uppercase tracking-widest text-muted-foreground">
-            <button type="button" onClick={() => void like()} aria-pressed={comment.likedByMe} className={comment.likedByMe ? "font-semibold text-primary" : "hover:text-foreground"}>
-              {comment.likedByMe ? "♥" : "♡"} {comment.likes}
-            </button>
             <button type="button" onClick={() => setReplyOpen((open) => !open)} className="hover:text-foreground">
               Reply
             </button>

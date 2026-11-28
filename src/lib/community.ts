@@ -28,6 +28,9 @@ export type OfficialEntry = {
   title: string;
   refId: string | null;
   createdAt: string;
+  body?: string | null;
+  link?: string | null;
+  imageUrl?: string | null;
 };
 
 export type FeedPost = {
@@ -42,6 +45,11 @@ export type FeedPost = {
   authorAvatar: string | null;
   badge: PostBadge;
   officialKind: string | null;
+  /** Announcement fields for auto-published release and shop posts. */
+  officialTitle: string | null;
+  officialBody: string | null;
+  officialLink: string | null;
+  announcementAt: string | null;
   likes: number;
   comments: number;
   likedByMe: boolean;
@@ -66,6 +74,30 @@ export type PostComment = {
 const OFFICIAL_KEY = "community.official";
 const COMMENT_LIKES_KEY = "community.comment_likes";
 const HIDDEN_STATUS = new Set(["draft", "hidden", "rejected", "archived"]);
+
+/**
+ * Older official entries stored only a title, so the announcement description
+ * and link are recovered from the post content: title, blank line, body, link.
+ */
+export function splitOfficialContent(content: string): {
+  title: string;
+  body: string;
+  link: string | null;
+} {
+  const lines = content.split("\n");
+  let index = 0;
+  while (index < lines.length && !lines[index].trim()) index += 1;
+  const title = (lines[index] ?? "").trim();
+  const rest = lines.slice(index + 1);
+  while (rest.length > 0 && !rest[rest.length - 1].trim()) rest.pop();
+  const last = (rest[rest.length - 1] ?? "").trim();
+  let link: string | null = null;
+  if (last && (/^https?:\/\//i.test(last) || last.startsWith("/"))) {
+    link = last;
+    rest.pop();
+  }
+  return { title, body: rest.join("\n").trim(), link };
+}
 
 export async function readOfficialEntries(): Promise<OfficialEntry[]> {
   const rows = await readSetting<OfficialEntry[]>(OFFICIAL_KEY, []);
@@ -160,6 +192,7 @@ export async function fetchFeed(userId: string | null): Promise<FeedPost[]> {
     const artist = artistId == null ? undefined : artistById.get(artistId);
     const profile = authorId ? profiles.get(authorId) : undefined;
     const officialEntry = officialByPost.get(id);
+    const fallback = officialEntry ? splitOfficialContent(String(post["content"] ?? "")) : null;
 
     let badge: PostBadge = "Fan";
     if (officialEntry) badge = "Official";
@@ -184,6 +217,10 @@ export async function fetchFeed(userId: string | null): Promise<FeedPost[]> {
       authorAvatar: badge === "Fan" ? profileAvatar(profile) : badge === "Artist" ? (artist?.["profile_image"] ? String(artist["profile_image"]) : null) : null,
       badge,
       officialKind: officialEntry?.kind ?? null,
+      officialTitle: officialEntry ? officialEntry.title?.trim() || fallback?.title || null : null,
+      officialBody: officialEntry ? officialEntry.body?.trim() || fallback?.body || null : null,
+      officialLink: officialEntry ? officialEntry.link?.trim() || fallback?.link || null : null,
+      announcementAt: officialEntry ? officialEntry.createdAt : null,
       likes: likeCount.get(id) ?? 0,
       comments: commentCount.get(id) ?? 0,
       likedByMe: likedByMe.has(id),
@@ -214,11 +251,26 @@ export async function createPost(input: {
   imageUrl?: string | null;
   artistId?: number | null;
 }): Promise<string> {
+  const text = input.content.trim();
+  const recent = await sb
+    .from("posts")
+    .select("id,content")
+    .eq("user_id", input.userId)
+    .order("created_at", { ascending: false })
+    .limit(20);
+  if (recent.error) throw recent.error;
+  const duplicate = ((recent.data ?? []) as { content: string | null }[]).some(
+    (row) => String(row.content ?? "").trim() === text,
+  );
+  if (duplicate) {
+    throw new Error("You already posted this exact message. Edit or delete the earlier post instead of sending it twice.");
+  }
+
   const { data, error } = await sb
     .from("posts")
     .insert({
       user_id: input.userId,
-      content: input.content.trim(),
+      content: text,
       image_url: input.imageUrl ?? null,
       artist_id: input.artistId ?? null,
       status: "published",
@@ -232,12 +284,25 @@ export async function createPost(input: {
 }
 
 export async function togglePostLike(postId: string, userId: string, currentlyLiked: boolean): Promise<void> {
-  if (currentlyLiked) {
-    const { error } = await sb.from("likes").delete().eq("post_id", postId).eq("user_id", userId);
-    if (error) throw error;
+  // Read the stored row first so a double click can never add a second like
+  // row (which would inflate the count) or leave one behind when unliking.
+  const existing = await sb.from("likes").select("id").eq("post_id", postId).eq("user_id", userId);
+  if (existing.error) throw existing.error;
+  const rows = (existing.data ?? []) as { id: string }[];
+  const stored = rows.length > 0;
+  const shouldLike = !currentlyLiked;
+
+  if (shouldLike && stored) return;
+  if (!shouldLike && !stored) return;
+
+  if (shouldLike) {
+    const { error } = await sb.from("likes").insert({ post_id: postId, user_id: userId });
+    // A unique constraint means the like is already stored — that is success.
+    if (error && !/duplicate|unique/i.test(error.message ?? "")) throw error;
     return;
   }
-  const { error } = await sb.from("likes").insert({ post_id: postId, user_id: userId });
+
+  const { error } = await sb.from("likes").delete().eq("post_id", postId).eq("user_id", userId);
   if (error) throw error;
 }
 

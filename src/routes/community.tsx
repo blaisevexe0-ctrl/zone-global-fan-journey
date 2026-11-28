@@ -18,6 +18,7 @@ import {
   type FeedPost,
 } from "@/lib/community";
 import { npcById, readNpcActivity } from "@/lib/npc";
+import { CommentThread } from "@/components/site/CommentThread";
 
 export const Route = createFileRoute("/community")({
   head: () => meta("Community", "The official ZONÉ community feed — posts, reactions, comments and official announcements."),
@@ -64,6 +65,7 @@ function CommunityPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [openComments, setOpenComments] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   const feed = useQuery({ queryKey: ["community-feed", userId], queryFn: () => fetchFeed(userId) });
@@ -247,7 +249,19 @@ function CommunityPage() {
                         </div>
 
                         <Link to="/community/$postId" params={{ postId: post.id }} className="mt-2 block">
-                          <p className="whitespace-pre-line break-words text-sm hover:text-foreground/80">{post.content}</p>
+                          {post.officialTitle ? (
+                            <p className="text-sm font-semibold">{post.officialTitle}</p>
+                          ) : null}
+                          <p
+                            className={`whitespace-pre-line break-words text-sm hover:text-foreground/80 ${post.officialTitle ? "mt-1" : ""}`}
+                          >
+                            {post.officialBody ?? post.content}
+                          </p>
+                          {post.officialLink ? (
+                            <span className="mt-2 inline-block text-[11px] font-semibold uppercase tracking-widest text-primary">
+                              View {post.officialKind === "merch" ? "product" : "release"}
+                            </span>
+                          ) : null}
                           {post.imageUrl ? (
                             <img
                               src={post.imageUrl}
@@ -267,9 +281,17 @@ function CommunityPage() {
                           >
                             {post.likedByMe ? "♥" : "♡"} {post.likes}
                           </button>
-                          <Link to="/community/$postId" params={{ postId: post.id }} className="hover:text-foreground">
+                          <button
+                            type="button"
+                            onClick={() => setOpenComments((current) => (current === post.id ? null : post.id))}
+                            aria-expanded={openComments === post.id}
+                            aria-label={`Comments ${post.comments} on this post`}
+                            className={
+                              openComments === post.id ? "font-semibold text-primary" : "hover:text-foreground"
+                            }
+                          >
                             Comments {post.comments}
-                          </Link>
+                          </button>
                           <button type="button" onClick={() => void share(post)} className="hover:text-foreground">
                             Share
                           </button>
@@ -278,8 +300,14 @@ function CommunityPage() {
                               Delete
                             </button>
                           ) : null}
-                          <span className="ml-auto normal-case tracking-normal">{dateTime(post.createdAt)}</span>
+                          <span className="ml-auto normal-case tracking-normal">
+                            {post.announcementAt ? `Announced ${dateTime(post.announcementAt)}` : dateTime(post.createdAt)}
+                          </span>
                         </div>
+
+                        {openComments === post.id ? (
+                          <CommentThread postId={post.id} userId={userId} />
+                        ) : null}
                       </div>
                     </div>
                   </li>
