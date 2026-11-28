@@ -89,6 +89,32 @@ export type Database = {
         }
         Relationships: []
       }
+      artist_follows: {
+        Row: {
+          artist_id: number
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          artist_id: number
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          artist_id?: number
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "artist_follows_artist_id_fkey"
+            columns: ["artist_id"]
+            isOneToOne: false
+            referencedRelation: "artists"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       artists: {
         Row: {
           birthday: string | null
@@ -177,6 +203,100 @@ export type Database = {
             columns: ["post_id"]
             isOneToOne: false
             referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_content: {
+        Row: {
+          artist_id: number | null
+          created_at: string
+          description: string | null
+          event_at: string | null
+          id: string
+          kind: string
+          media_type: string
+          media_url: string | null
+          status: string
+          title: string
+          tracklist: Json
+          updated_at: string
+        }
+        Insert: {
+          artist_id?: number | null
+          created_at?: string
+          description?: string | null
+          event_at?: string | null
+          id?: string
+          kind?: string
+          media_type?: string
+          media_url?: string | null
+          status?: string
+          title: string
+          tracklist?: Json
+          updated_at?: string
+        }
+        Update: {
+          artist_id?: number | null
+          created_at?: string
+          description?: string | null
+          event_at?: string | null
+          id?: string
+          kind?: string
+          media_type?: string
+          media_url?: string | null
+          status?: string
+          title?: string
+          tracklist?: Json
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_content_artist_id_fkey"
+            columns: ["artist_id"]
+            isOneToOne: false
+            referencedRelation: "artists"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_polls: {
+        Row: {
+          artist_id: number | null
+          closes_at: string | null
+          created_at: string
+          id: string
+          options: Json
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          artist_id?: number | null
+          closes_at?: string | null
+          created_at?: string
+          id?: string
+          options?: Json
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          artist_id?: number | null
+          closes_at?: string | null
+          created_at?: string
+          id?: string
+          options?: Json
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_polls_artist_id_fkey"
+            columns: ["artist_id"]
+            isOneToOne: false
+            referencedRelation: "artists"
             referencedColumns: ["id"]
           },
         ]
@@ -278,6 +398,50 @@ export type Database = {
             columns: ["event_id"]
             isOneToOne: false
             referencedRelation: "tour_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fan_letters: {
+        Row: {
+          artist_id: number
+          content: string
+          created_at: string
+          id: string
+          response: string | null
+          status: string
+          subject: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          artist_id: number
+          content: string
+          created_at?: string
+          id?: string
+          response?: string | null
+          status?: string
+          subject: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          artist_id?: number
+          content?: string
+          created_at?: string
+          id?: string
+          response?: string | null
+          status?: string
+          subject?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fan_letters_artist_id_fkey"
+            columns: ["artist_id"]
+            isOneToOne: false
+            referencedRelation: "artists"
             referencedColumns: ["id"]
           },
         ]
@@ -466,6 +630,72 @@ export type Database = {
         }
         Relationships: []
       }
+      npc_accounts: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      npc_activity: {
+        Row: {
+          content: string | null
+          created_at: string
+          id: string
+          npc_id: string
+          post_id: string
+          reaction: string
+        }
+        Insert: {
+          content?: string | null
+          created_at?: string
+          id?: string
+          npc_id: string
+          post_id: string
+          reaction?: string
+        }
+        Update: {
+          content?: string | null
+          created_at?: string
+          id?: string
+          npc_id?: string
+          post_id?: string
+          reaction?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "npc_activity_npc_id_fkey"
+            columns: ["npc_id"]
+            isOneToOne: false
+            referencedRelation: "npc_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "npc_activity_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       platform_config: {
         Row: {
           created_at: string
@@ -487,6 +717,35 @@ export type Database = {
         }
         Relationships: []
       }
+      poll_votes: {
+        Row: {
+          created_at: string
+          option_index: number
+          poll_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          option_index: number
+          poll_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          option_index?: number
+          poll_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "poll_votes_poll_id_fkey"
+            columns: ["poll_id"]
+            isOneToOne: false
+            referencedRelation: "community_polls"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       posts: {
         Row: {
           artist_id: number | null
@@ -494,6 +753,8 @@ export type Database = {
           created_at: string | null
           id: string
           image_url: string | null
+          source_id: string | null
+          source_kind: string | null
           status: string
           user_id: string | null
         }
@@ -503,6 +764,8 @@ export type Database = {
           created_at?: string | null
           id?: string
           image_url?: string | null
+          source_id?: string | null
+          source_kind?: string | null
           status?: string
           user_id?: string | null
         }
@@ -512,6 +775,8 @@ export type Database = {
           created_at?: string | null
           id?: string
           image_url?: string | null
+          source_id?: string | null
+          source_kind?: string | null
           status?: string
           user_id?: string | null
         }
@@ -583,6 +848,73 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "product_orders_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_reviews: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          product_id: string
+          rating: number
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          product_id: string
+          rating: number
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          product_id?: string
+          rating?: number
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_reviews_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_wishlist: {
+        Row: {
+          created_at: string
+          product_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          product_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          product_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_wishlist_product_id_fkey"
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
@@ -1231,6 +1563,7 @@ export type Database = {
         Args: { p_items: Json; p_shipping: Json }
         Returns: Json
       }
+      zone_poll_results: { Args: { p_poll: string }; Returns: Json }
       zone_release_hold: { Args: { p_hold: string }; Returns: undefined }
       zone_reserve: {
         Args: {
