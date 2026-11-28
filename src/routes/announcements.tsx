@@ -1,6 +1,7 @@
 import { createFileRoute, Link, Outlet, useMatchRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { X } from "lucide-react";
 import { announcementsQuery } from "@/lib/queries";
 import { Container, Empty, Loading, PageHeader } from "@/components/site/ui";
 import { Input } from "@/components/ui/input";
@@ -8,15 +9,84 @@ import { dateOnly } from "@/lib/format";
 import { meta } from "@/lib/seo";
 
 export function NewsList({ title, subtitle }: { title: string; subtitle: string }) {
-  const { data, isLoading } = useQuery(announcementsQuery);
+  const { data, isLoading, isError, refetch } = useQuery(announcementsQuery);
   const [term, setTerm] = useState("");
-  const rows = (data ?? []).filter((a) => (a["title"] + " " + (a["content"] ?? "")).toLowerCase().includes(term.toLowerCase()));
+
+  const all = data ?? [];
+  const needle = term.trim().toLowerCase();
+  const rows = all.filter((a) =>
+    !needle ||
+    [a["title"], a["content"], a["category"]]
+      .map((value) => String(value ?? "").toLowerCase())
+      .some((value) => value.includes(needle)),
+  );
+
   return (
     <>
       <PageHeader eyebrow="Official" title={title} subtitle={subtitle} />
       <Container className="max-w-4xl">
-        <Input placeholder="Search announcements" value={term} onChange={(e) => setTerm(e.target.value)} className="mb-6" aria-label="Search announcements" />
-        {isLoading ? <Loading /> : rows.length === 0 ? <Empty title="No announcements found" /> : (
+        <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="relative flex-1">
+            <Input
+              placeholder="Search announcements"
+              value={term}
+              onChange={(e) => setTerm(e.target.value)}
+              className="pr-9"
+              aria-label="Search announcements"
+            />
+            {term !== "" && (
+              <button
+                type="button"
+                onClick={() => setTerm("")}
+                aria-label="Clear search"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+          {needle !== "" && (
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground" aria-live="polite">
+              {rows.length} {rows.length === 1 ? "result" : "results"}
+            </p>
+          )}
+        </div>
+
+        {isLoading ? (
+          <Loading />
+        ) : isError ? (
+          <Empty
+            title="Announcements could not be loaded"
+            body="Please check your connection and try again."
+            action={
+              <button
+                type="button"
+                onClick={() => void refetch()}
+                className="rounded-md border border-border px-4 py-2 text-[11px] font-semibold uppercase tracking-widest hover:bg-accent"
+              >
+                Try again
+              </button>
+            }
+          />
+        ) : rows.length === 0 ? (
+          needle !== "" ? (
+            <Empty
+              title="No results found"
+              body={`No announcement matches “${term.trim()}”. Try a different keyword, or clear the search to see every announcement.`}
+              action={
+                <button
+                  type="button"
+                  onClick={() => setTerm("")}
+                  className="rounded-md border border-border px-4 py-2 text-[11px] font-semibold uppercase tracking-widest hover:bg-accent"
+                >
+                  Clear search
+                </button>
+              }
+            />
+          ) : (
+            <Empty title="No announcements yet" body="Official notices will appear here once CM ENTERTAINMENT publishes them." />
+          )
+        ) : (
           <div className="space-y-4">
             {rows.map((a) => (
               <Link key={a["id"]} to="/announcements/$id" params={{ id: String(a["id"]) }} className="block rounded-lg border border-border bg-card p-6 hover:border-primary/50">
