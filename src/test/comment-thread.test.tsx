@@ -139,7 +139,9 @@ describe("Feed comment thread", () => {
   it("replies to the selected comment so the thread stays nested", async () => {
     renderThread();
 
-    fireEvent.click((await screen.findAllByRole("button", { name: "Reply" }))[0]);
+    const [firstReply] = await screen.findAllByRole("button", { name: "Reply" });
+    if (!firstReply) throw new Error("no Reply control rendered for the first comment");
+    fireEvent.click(firstReply);
     fireEvent.change(screen.getByLabelText("Reply to Mina"), {
       target: { value: "Same here" },
     });
