@@ -82,7 +82,7 @@ describe("Shop product card actions", () => {
   it("Add to cart puts the product in the cart and increases the cart count", async () => {
     renderCard();
 
-    const before = Number(screen.getByTestId("cart-count").textContent);
+    const before = Number((await screen.findByTestId("cart-count")).textContent);
     fireEvent.click(await screen.findByRole("button", { name: /add .* to cart/i }));
 
     await waitFor(() => expect(Number(screen.getByTestId("cart-count").textContent)).toBe(before + 1));
