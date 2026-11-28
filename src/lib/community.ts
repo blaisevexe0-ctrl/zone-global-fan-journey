@@ -86,10 +86,10 @@ export function splitOfficialContent(content: string): {
 } {
   const lines = content.split("\n");
   let index = 0;
-  while (index < lines.length && !lines[index].trim()) index += 1;
+  while (index < lines.length && !(lines[index] ?? "").trim()) index += 1;
   const title = (lines[index] ?? "").trim();
   const rest = lines.slice(index + 1);
-  while (rest.length > 0 && !rest[rest.length - 1].trim()) rest.pop();
+  while (rest.length > 0 && !(rest[rest.length - 1] ?? "").trim()) rest.pop();
   const last = (rest[rest.length - 1] ?? "").trim();
   let link: string | null = null;
   if (last && (/^https?:\/\//i.test(last) || last.startsWith("/"))) {
