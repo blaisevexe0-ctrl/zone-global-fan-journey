@@ -74,7 +74,7 @@ function NotificationsPage() {
             body="Notifications are private to your account."
             action={
               <Button asChild>
-                <Link to="/login">Sign in</Link>
+                <Link to="/auth">Sign in</Link>
               </Button>
             }
           />
