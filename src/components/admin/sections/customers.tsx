@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { Search, Users } from "lucide-react";
-import { money } from "@/lib/format";
-import { AdminPage, Notice, Panel, Pill, TextInput } from "../ui";
+import { dateTime, money } from "@/lib/format";
+import type { Row } from "@/lib/admin";
+import { AdminPage, Button, Modal, Notice, Panel, Pill, TextInput } from "../ui";
 import { useRows } from "./common";
 
 export function CustomersSection() {
@@ -10,6 +11,7 @@ export function CustomersSection() {
   const reservations = useRows("ticket_orders");
   const orders = useRows("product_orders");
   const [query, setQuery] = useState("");
+  const [history, setHistory] = useState<null | { name: string; email: string; orders: Row[]; tickets: Row[] }>(null);
 
   const profileRows = profiles.data ?? [];
   const membershipRows = memberships.data ?? [];
@@ -37,6 +39,8 @@ export function CustomersSection() {
         tier: membership ? String(membership.tier ?? "Member") : "Not a member",
         memberCode: membership ? String(membership.code ?? "") : "",
         reservations: mine.length,
+        reservationRows: mine,
+        orderRows: myOrders,
         tickets: mine.reduce((total, row) => total + Number(row.quantity ?? 0), 0),
         ticketSpend: mine.filter((row) => String(row.payment_status ?? "").toLowerCase() === "paid").reduce((total, row) => total + Number(row.total_amount ?? 0), 0),
         orderCount: myOrders.length,
@@ -130,7 +134,16 @@ export function CustomersSection() {
                     <td className="px-2 py-2.5 text-right tabular-nums">{customer.reservations}</td>
                     <td className="px-2 py-2.5 text-right tabular-nums">{customer.tickets}</td>
                     <td className="px-2 py-2.5 text-right tabular-nums">{money(customer.ticketSpend)}</td>
-                    <td className="px-2 py-2.5 text-right tabular-nums">{customer.orderCount} · {money(customer.orderSpend)}</td>
+                    <td className="px-2 py-2.5 text-right">
+                      <button
+                        type="button"
+                        onClick={() => setHistory({ name: customer.name, email: customer.email, orders: customer.orderRows, tickets: customer.reservationRows })}
+                        className="rounded-md border border-border px-2 py-1 text-xs font-semibold tabular-nums hover:bg-secondary"
+                        title="View purchase history"
+                      >
+                        {customer.orderCount} · {money(customer.orderSpend)}
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -138,6 +151,67 @@ export function CustomersSection() {
           </div>
         )}
       </Panel>
+
+      {history && (
+        <Modal
+          open
+          title="Purchase history"
+          description={`${history.name}${history.email ? ` · ${history.email}` : ""}`}
+          onClose={() => setHistory(null)}
+        >
+          <div className="space-y-4">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Shop orders</p>
+              {history.orders.length === 0 ? (
+                <p className="mt-2 text-sm text-muted-foreground">This customer has not placed a shop order.</p>
+              ) : (
+                <ul className="mt-2 space-y-2">
+                  {history.orders.map((order) => (
+                    <li key={String(order.id)} className="rounded-lg border border-border px-3 py-2 text-sm">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-mono text-xs font-semibold">{String(order.order_ref ?? "—")}</span>
+                        <span className="tabular-nums font-semibold">{money(Number(order.total_amount ?? 0))}</span>
+                      </div>
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                        <Pill>{String(order.status ?? "No status")}</Pill>
+                        <span>Payment: {String(order.payment_status ?? "—")}</span>
+                        <span>{dateTime(order.created_at)}</span>
+                        {order.tracking_number ? <span className="font-mono">Tracking {String(order.tracking_number)}</span> : null}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Event reservations</p>
+              {history.tickets.length === 0 ? (
+                <p className="mt-2 text-sm text-muted-foreground">No event reservations on record.</p>
+              ) : (
+                <ul className="mt-2 space-y-2">
+                  {history.tickets.map((ticket) => (
+                    <li key={String(ticket.id)} className="rounded-lg border border-border px-3 py-2 text-sm">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-mono text-xs font-semibold">{String(ticket.reference ?? ticket.id)}</span>
+                        <span className="tabular-nums font-semibold">{money(Number(ticket.total_amount ?? 0))}</span>
+                      </div>
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                        <Pill>{String(ticket.status ?? "No status")}</Pill>
+                        <span>Payment: {String(ticket.payment_status ?? "—")}</span>
+                        <span>{ticket.quantity ?? 0} ticket(s)</span>
+                        <span>{dateTime(ticket.created_at)}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div className="flex justify-end">
+              <Button variant="outline" onClick={() => setHistory(null)}>Close</Button>
+            </div>
+          </div>
+        </Modal>
+      )}
     </AdminPage>
   );
 }
