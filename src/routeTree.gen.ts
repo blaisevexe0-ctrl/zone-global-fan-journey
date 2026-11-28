@@ -66,6 +66,7 @@ import { Route as ArtistsIdRouteImport } from './routes/artists.$id'
 import { Route as CommunityPostIdRouteImport } from './routes/community.$postId'
 import { Route as ReleasesIdRouteImport } from './routes/releases.$id'
 import { Route as ShopIdRouteImport } from './routes/shop.$id'
+import { Route as TourIndexRouteImport } from './routes/tour.index'
 import { Route as TourEventIdRouteImport } from './routes/tour.$eventId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -353,6 +354,11 @@ const ShopIdRoute = ShopIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => ShopRoute,
 } as any)
+const TourIndexRoute = TourIndexRouteImport.update({
+  id: '/tour/',
+  path: '/tour/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TourEventIdRoute = TourEventIdRouteImport.update({
   id: '/tour/$eventId',
   path: '/tour/$eventId',
@@ -418,6 +424,7 @@ export interface FileRoutesByFullPath {
   '/shop/$id': typeof ShopIdRoute
   '/tour/$eventId': typeof TourEventIdRoute
   '/admin/': typeof AdminIndexRoute
+  '/tour/': typeof TourIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -477,6 +484,7 @@ export interface FileRoutesByTo {
   '/shop/$id': typeof ShopIdRoute
   '/tour/$eventId': typeof TourEventIdRoute
   '/admin': typeof AdminIndexRoute
+  '/tour': typeof TourIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -538,6 +546,7 @@ export interface FileRoutesById {
   '/shop/$id': typeof ShopIdRoute
   '/tour/$eventId': typeof TourEventIdRoute
   '/admin/': typeof AdminIndexRoute
+  '/tour/': typeof TourIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -600,6 +609,7 @@ export interface FileRouteTypes {
     | '/shop/$id'
     | '/tour/$eventId'
     | '/admin/'
+    | '/tour/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -659,6 +669,7 @@ export interface FileRouteTypes {
     | '/shop/$id'
     | '/tour/$eventId'
     | '/admin'
+    | '/tour'
   id:
     | '__root__'
     | '/'
@@ -719,6 +730,7 @@ export interface FileRouteTypes {
     | '/shop/$id'
     | '/tour/$eventId'
     | '/admin/'
+    | '/tour/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -755,6 +767,7 @@ export interface RootRouteChildren {
   ZoneRoute: typeof ZoneRoute
   ReleasesIdRoute: typeof ReleasesIdRoute
   TourEventIdRoute: typeof TourEventIdRoute
+  TourIndexRoute: typeof TourIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1158,6 +1171,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShopIdRouteImport
       parentRoute: typeof ShopRoute
     }
+    '/tour/': {
+      id: '/tour/'
+      path: '/tour'
+      fullPath: '/tour/'
+      preLoaderRoute: typeof TourIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tour/$eventId': {
       id: '/tour/$eventId'
       path: '/tour/$eventId'
@@ -1297,6 +1317,7 @@ const rootRouteChildren: RootRouteChildren = {
   ZoneRoute: ZoneRoute,
   ReleasesIdRoute: ReleasesIdRoute,
   TourEventIdRoute: TourEventIdRoute,
+  TourIndexRoute: TourIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
