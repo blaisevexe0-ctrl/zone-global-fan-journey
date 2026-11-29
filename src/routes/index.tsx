@@ -4,6 +4,7 @@ import { announcementsQuery, eventsQuery, productsQuery, releasesQuery, artistsQ
 import { homeQuery } from "@/components/site/Footer";
 import { Container, Empty, SectionTitle, Artwork } from "@/components/site/ui";
 import { EventCard, ProductCard, ReleaseCard } from "@/components/site/cards";
+import { ArtistUpdatesSection } from "@/components/artist-updates/ArtistUpdatesSection";
 import { Button } from "@/components/ui/button";
 import { dateOnly } from "@/lib/format";
 
@@ -98,6 +99,8 @@ function Home() {
           ) : <Empty title="No announcements yet" />}
         </Container>
       )}
+
+      {show("artistUpdates") && <ArtistUpdatesSection />}
 
       {show("merch") && (
         <Container>

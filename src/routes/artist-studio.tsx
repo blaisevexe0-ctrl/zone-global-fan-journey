@@ -16,7 +16,8 @@ import {
   uploadArtistMedia,
   type ArtistMedia,
 } from "@/lib/artist-updates";
-import { canManageArtistPost } from "@/lib/artist-updates";
+import { canManageArtistPost, type ArtistIdentity } from "@/lib/artist-updates";
+import type { Row } from "@/lib/queries";
 
 export const Route = createFileRoute("/artist-studio")({
   component: ArtistStudio,
@@ -90,12 +91,11 @@ function StudioBody({
   isAdmin,
 }: {
   userId: string;
-  identity: NonNullable<ReturnType<typeof useIdentityType>>;
+  identity: ArtistIdentity;
   isAdmin: boolean;
 }) {
   const queryClient = useQueryClient();
   const [caption, setCaption] = useState("");
-  const [status, setStatus] = useState<"draft" | "published">("published");
   const [media, setMedia] = useState<ArtistMedia[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -113,7 +113,6 @@ function StudioBody({
     setCaption("");
     setMedia([]);
     setEditingId(null);
-    setStatus("published");
     if (fileInput.current) fileInput.current.value = "";
   };
 
@@ -169,7 +168,7 @@ function StudioBody({
     }
   };
 
-  const startEdit = (row: Record<string, unknown>) => {
+  const startEdit = (row: Row) => {
     setEditingId(String(row["id"]));
     setCaption(String(row["content"] ?? ""));
     const raw = row["media_urls"];
@@ -185,7 +184,7 @@ function StudioBody({
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const remove = async (row: Record<string, unknown>) => {
+  const remove = async (row: Row) => {
     if (!canManageArtistPost(row, identity, isAdmin)) {
       toast.error("You can only delete your own posts.");
       return;
@@ -231,7 +230,7 @@ function StudioBody({
           className="mt-4 space-y-4"
           onSubmit={(event) => {
             event.preventDefault();
-            void submit(status);
+            void submit("published");
           }}
         >
           <Textarea
@@ -280,7 +279,7 @@ function StudioBody({
           )}
 
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={busy} onClick={() => setStatus("published")}>
+            <Button type="submit" disabled={busy}>
               {busy ? <Loader2 className="animate-spin" /> : <Plus />} {editingId ? "Save & publish" : "Publish"}
             </Button>
             <Button type="button" variant="outline" disabled={busy} onClick={() => void submit("draft")}>
@@ -339,16 +338,12 @@ function StudioBody({
   );
 }
 
-function useIdentityType() {
-  return null as { artistId: number; artistName: string; member: string; avatar: string | null } | null;
-}
-
 function ProfilePanel({
   identity,
   userId,
   onSaved,
 }: {
-  identity: { artistId: number; artistName: string; avatar: string | null; coverImage: string | null };
+  identity: ArtistIdentity;
   userId: string;
   onSaved: () => Promise<void> | void;
 }) {
