@@ -15,6 +15,11 @@
 -- Authentication -> Users. Create only the missing ones there ("Add user" with
 -- "Auto Confirm User" so they can sign in straight away) and never add a second
 -- copy of an address that already exists. Then run steps 1-3 in the SQL editor.
+--
+-- NOTE ON NAMES: this project stores the members as "Seoha", "Jun kang",
+-- "Ryu kang" and "Raon kang" (slugs seoha, jun-kang, ryu-kang, raon-kang).
+-- Matching therefore compares name *tokens*, exactly like the website does,
+-- instead of requiring the stage name to equal "JUN" literally.
 
 /* ------------------------------------------------------------------ *
  * 0. Readiness check: login exists?  artist row exists?
@@ -25,30 +30,51 @@ with official(email, artist_name) as (
     ('jun.zoneboy@gmail.com',   'JUN'),
     ('ryu.zoneboy@gmail.com',   'RYU'),
     ('raon.zoneboy@gmail.com',  'RAON')
+),
+matched as (
+  select o.email, o.artist_name, a.id as artist_id
+  from official o
+  join public.artists a
+    on o.artist_name = any (
+         string_to_array(
+           upper(regexp_replace(
+             coalesce(a.stage_name, a.name, '') || ' ' || coalesce(a.slug, ''),
+             '[^A-Za-z]+', ' ', 'g')),
+           ' ')
+       )
 )
 select
-  o.artist_name                                                        as artist,
-  o.email                                                              as login_email,
+  o.artist_name                                                         as artist,
+  o.email                                                               as login_email,
   exists (select 1 from auth.users u
-          where lower(u.email) = lower(o.email))                       as login_exists,
-  exists (select 1 from public.artists a
-          where upper(coalesce(a.stage_name, a.name, '')) = o.artist_name)
-                                                                       as artist_row_exists
+          where lower(u.email) = lower(o.email))                        as login_exists,
+  (m.artist_id is not null)                                             as artist_row_exists
 from official o
+left join matched m on m.email = o.email
 order by o.artist_name;
 
 /* ------------------------------------------------------------------ *
  * 1. Current state: which official artists are linked already?
  * ------------------------------------------------------------------ */
+with official(artist_name) as (
+  values ('SEOHA'), ('JUN'), ('RYU'), ('RAON')
+)
 select
   a.id                                            as artist_id,
   coalesce(a.stage_name, a.name)                  as artist,
   u.email                                         as linked_login,
   aa.created_at                                   as linked_since
 from public.artists a
+join official o
+  on o.artist_name = any (
+       string_to_array(
+         upper(regexp_replace(
+           coalesce(a.stage_name, a.name, '') || ' ' || coalesce(a.slug, ''),
+           '[^A-Za-z]+', ' ', 'g')),
+         ' ')
+     )
 left join public.artist_accounts aa on aa.artist_id = a.id
 left join auth.users u            on u.id = aa.user_id
-where upper(coalesce(a.stage_name, a.name, '')) in ('SEOHA', 'JUN', 'RYU', 'RAON')
 order by a.sort_order nulls last, a.id;
 
 /* ------------------------------------------------------------------ *
@@ -65,22 +91,39 @@ with links(email, artist_name) as (
 insert into public.artist_accounts (user_id, artist_id)
 select u.id, a.id
 from links l
-join auth.users u      on lower(u.email) = lower(l.email)
-join public.artists a  on upper(coalesce(a.stage_name, a.name, '')) = l.artist_name
+join auth.users u on lower(u.email) = lower(l.email)
+join public.artists a
+  on l.artist_name = any (
+       string_to_array(
+         upper(regexp_replace(
+           coalesce(a.stage_name, a.name, '') || ' ' || coalesce(a.slug, ''),
+           '[^A-Za-z]+', ' ', 'g')),
+         ' ')
+     )
 on conflict do nothing;
 
 /* ------------------------------------------------------------------ *
  * 3. Verify: each official artist must show exactly one linked login.
  *    A count of 0 means that address does not exist in Authentication
- *    -> Users yet (see step 0), or the artist row uses another name.
+ *    -> Users yet (see step 0).
  * ------------------------------------------------------------------ */
+with official(artist_name) as (
+  values ('SEOHA'), ('JUN'), ('RYU'), ('RAON')
+)
 select
   coalesce(a.stage_name, a.name) as artist,
   count(aa.user_id)              as linked_logins,
   string_agg(u.email, ', ')      as logins
 from public.artists a
+join official o
+  on o.artist_name = any (
+       string_to_array(
+         upper(regexp_replace(
+           coalesce(a.stage_name, a.name, '') || ' ' || coalesce(a.slug, ''),
+           '[^A-Za-z]+', ' ', 'g')),
+         ' ')
+     )
 left join public.artist_accounts aa on aa.artist_id = a.id
 left join auth.users u            on u.id = aa.user_id
-where upper(coalesce(a.stage_name, a.name, '')) in ('SEOHA', 'JUN', 'RYU', 'RAON')
 group by 1
 order by 1;
