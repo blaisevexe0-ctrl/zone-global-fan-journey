@@ -181,13 +181,15 @@ export async function savePromotion(
 
   if (options.id) {
     const rows = await q<Promotion[]>(sb.from("promotions").update(payload).eq("id", options.id).select("*"));
-    if (!rows.length) throw new Error("That promotion could not be saved. It may have been deleted.");
-    return rows[0];
+    const saved = rows[0];
+    if (!saved) throw new Error("That promotion could not be saved. It may have been deleted.");
+    return saved;
   }
 
   const rows = await q<Promotion[]>(sb.from("promotions").insert(payload).select("*"));
-  if (!rows.length) throw new Error("The promotion was not created. Check your administrator access.");
-  return rows[0];
+  const created = rows[0];
+  if (!created) throw new Error("The promotion was not created. Check your administrator access.");
+  return created;
 }
 
 export async function deletePromotion(id: string): Promise<void> {
