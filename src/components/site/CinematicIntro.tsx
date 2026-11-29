@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { markIntroSeen, resetIntroSession, shouldPlayIntro } from "@/lib/intro-session";
-import "../styles/cinematic-intro.css";
+import "../../styles/cinematic-intro.css";
 
 type Particle = { id: number; left: number; top: number; size: number; delay: number; duration: number; drift: number };
 
