@@ -20,6 +20,11 @@
 -- "Ryu kang" and "Raon kang" (slugs seoha, jun-kang, ryu-kang, raon-kang).
 -- Matching therefore compares name *tokens*, exactly like the website does,
 -- instead of requiring the stage name to equal "JUN" literally.
+--
+-- RECOMMENDED: run supabase/consolidated-supabase-setup.sql instead of this
+-- file. It contains everything here plus the migrations, the storage bucket
+-- check and the verification queries, in one ordered, single-transaction
+-- script. This file is kept as the focused linking-only script.
 
 /* ------------------------------------------------------------------ *
  * 0. Readiness check: login exists?  artist row exists?
@@ -101,6 +106,37 @@ join public.artists a
          ' ')
      )
 on conflict do nothing;
+
+/* ------------------------------------------------------------------ *
+ * 2b. Mismatch guard (read-only): an official artist that is already linked
+ *     to an address which is NOT its official login. Expect ZERO rows.
+ *     Rows here mean someone linked the wrong account; fix it deliberately
+ *     (this script never overwrites an existing link).
+ * ------------------------------------------------------------------ */
+with official(email, artist_name) as (
+  values
+    ('seoha.zoneboy@gmail.com', 'SEOHA'),
+    ('jun.zoneboy@gmail.com',   'JUN'),
+    ('ryu.zoneboy@gmail.com',   'RYU'),
+    ('raon.zoneboy@gmail.com',  'RAON')
+)
+select
+  coalesce(a.stage_name, a.name) as artist,
+  u.email                        as currently_linked_login,
+  o.email                        as should_be_linked_login
+from official o
+join public.artists a
+  on o.artist_name = any (
+       string_to_array(
+         upper(regexp_replace(
+           coalesce(a.stage_name, a.name, '') || ' ' || coalesce(a.slug, ''),
+           '[^A-Za-z]+', ' ', 'g')),
+         ' ')
+     )
+join public.artist_accounts aa on aa.artist_id = a.id
+join auth.users u             on u.id = aa.user_id
+where lower(u.email) <> lower(o.email)
+order by 1;
 
 /* ------------------------------------------------------------------ *
  * 3. Verify: each official artist must show exactly one linked login.
