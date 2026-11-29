@@ -12,7 +12,7 @@ export const NAV: { label: string; to?: string; items?: { label: string; to: str
   { label: "Home", to: "/" },
   { label: "About", items: [{ label: "CM Entertainment", to: "/about" }, { label: "About ZONÉ", to: "/zone" }, { label: "Artists", to: "/artists" }] },
   { label: "Music", items: [{ label: "All Music", to: "/music" }, { label: "Albums", to: "/albums" }, { label: "Mini Albums", to: "/mini-albums" }, { label: "Singles", to: "/singles" }, { label: "Discography", to: "/discography" }, { label: "Music Videos", to: "/music-videos" }] },
-  { label: "News", items: [{ label: "News", to: "/news" }, { label: "Announcements", to: "/announcements" }] },
+  { label: "News", items: [{ label: "News", to: "/news" }, { label: "Announcements", to: "/announcements" }, { label: "Promotions", to: "/promotions" }] },
   { label: "Tour", items: [{ label: "World Tour", to: "/world-tour" }, { label: "Events", to: "/events" }, { label: "Schedules", to: "/schedules" }, { label: "Ticketing", to: "/ticketing" }] },
   { label: "Shop", to: "/shop" },
   { label: "Membership", items: [{ label: "Membership", to: "/membership" }, { label: "Official Fanclub", to: "/fanclub" }] },
