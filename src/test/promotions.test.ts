@@ -3,7 +3,10 @@ import { describe, expect, it } from "vitest";
 import {
   PROMOTION_KINDS,
   PROMOTION_STATUSES,
+  allPromotionsQuery,
   isPromotionLive,
+  livePromotionsQuery,
+  promotionsRetry,
   promotionsTableMissing,
   sortPromotions,
   toPromotionPayload,
@@ -14,6 +17,48 @@ import {
 const base: PromotionDraft = { title: "World Tour 2026", status: "published", kind: "tour", priority: 0 };
 
 const read = (path: string) => readFileSync(`${process.cwd()}/${path}`, "utf8");
+
+/**
+ * Regression cover for the /promotions infinite-loading bug: the table had not been
+ * migrated, PostgREST answered 404, and React Query retried that hopeless request with
+ * exponential backoff, so visitors sat on "Loading promotions…" for ~10s instead of
+ * seeing the empty state.
+ */
+describe("promotions loading behaviour", () => {
+  const missingTable = {
+    code: "PGRST205",
+    message: "Could not find the table 'public.promotions' in the schema cache",
+  };
+
+  it("recognises a missing promotions table", () => {
+    expect(promotionsTableMissing(missingTable)).toBe(true);
+    expect(promotionsTableMissing({ code: "42P01" })).toBe(true);
+    expect(promotionsTableMissing({ message: "relation \"promotions\" does not exist" })).toBe(true);
+  });
+
+  it("does not retry a table that has not been migrated yet", () => {
+    expect(promotionsRetry(0, missingTable)).toBe(false);
+    expect(promotionsRetry(1, missingTable)).toBe(false);
+    expect(promotionsRetry(5, missingTable)).toBe(false);
+  });
+
+  it("retries a transient failure once and then settles", () => {
+    expect(promotionsRetry(0, new Error("Failed to fetch"))).toBe(true);
+    expect(promotionsRetry(1, new Error("Failed to fetch"))).toBe(false);
+  });
+
+  it("applies the retry policy to both promotions queries", () => {
+    expect(livePromotionsQuery.retry).toBe(promotionsRetry);
+    expect(allPromotionsQuery.retry).toBe(promotionsRetry);
+  });
+
+  it("renders an empty state, not a permanent loader, when the table is missing", () => {
+    const page = read("src/routes/promotions.tsx");
+    expect(page).toContain("promotionsTableMissing(error)");
+    expect(page).toContain('title="No promotions running right now"');
+    expect(page).toContain('title="Promotions could not be loaded"');
+  });
+});
 
 describe("promotion validation", () => {
   it("accepts a complete promotion", () => {
