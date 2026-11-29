@@ -172,3 +172,22 @@ describe("artist account linking script", () => {
     }
   });
 });
+
+/**
+ * The brief requires each artist's posts to appear on their own profile page.
+ * `artistUpdatesForQuery` existed but was never used, so the profile page showed
+ * nothing; these guards keep the wiring in place.
+ */
+describe("artist profile page updates", () => {
+  const PROFILE = read("src/routes/artists.$id.tsx");
+
+  it("queries that artist's own updates on their profile page", () => {
+    expect(PROFILE).toMatch(/artistUpdatesForQuery\(artistId\)/);
+    expect(PROFILE).toMatch(/id="artist-updates"/);
+  });
+
+  it("renders the shared update card so profile and homepage stay consistent", () => {
+    expect(PROFILE).toMatch(/<UpdateCard/);
+    expect(PROFILE).toMatch(/from "@\/components\/artist-updates\/ArtistUpdatesSection"/);
+  });
+});
