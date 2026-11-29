@@ -5,6 +5,7 @@ import { homeQuery } from "@/components/site/Footer";
 import { Container, Empty, SectionTitle, Artwork } from "@/components/site/ui";
 import { EventCard, ProductCard, ReleaseCard } from "@/components/site/cards";
 import { ArtistUpdatesSection } from "@/components/artist-updates/ArtistUpdatesSection";
+import { livePromotionsQuery } from "@/lib/promotions";
 import { Button } from "@/components/ui/button";
 import { dateOnly } from "@/lib/format";
 
@@ -34,6 +35,7 @@ function Home() {
   const prods = useQuery(productsQuery).data ?? [];
   const artists = useQuery(artistsQuery).data ?? [];
   const featured = artists[0];
+  const promos = useQuery(livePromotionsQuery).data ?? [];
 
   return (
     <>
@@ -97,6 +99,24 @@ function Home() {
               ))}
             </div>
           ) : <Empty title="No announcements yet" />}
+        </Container>
+      )}
+
+      {show("promotions") && promos.length > 0 && (
+        <Container>
+          <SectionTitle eyebrow="CM ENTERTAINMENT" title="Promotions" action={more("/promotions")} />
+          <div className="grid gap-4 md:grid-cols-3">
+            {promos.slice(0, 3).map((p) => (
+              <Link key={p.id} to="/promotions" className="group overflow-hidden rounded-lg border border-border bg-card hover:border-primary/50">
+                {p.image_url && <div className="aspect-[16/9]"><Artwork src={p.image_url} alt={p.title} /></div>}
+                <div className="p-5">
+                  <p className="text-[11px] uppercase tracking-widest text-muted-foreground">{p.badge ?? p.kind}</p>
+                  <p className="mt-2 font-display font-bold uppercase">{p.title}</p>
+                  {p.subtitle && <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{p.subtitle}</p>}
+                </div>
+              </Link>
+            ))}
+          </div>
         </Container>
       )}
 
