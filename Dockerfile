@@ -10,9 +10,10 @@ FROM python:3-alpine
 RUN echo "os-refresh 2026-11-29" && apk upgrade --no-cache
 WORKDIR /app
 COPY --from=build /app/dist ./
+COPY serve.py /app/serve.py
 ENV PORT=3000
 EXPOSE 3000
 RUN mkdir -p /app /home/appjet && chown -R 10001:10001 /app /home/appjet
 ENV HOME=/home/appjet
 USER 10001:10001
-CMD python3 -m http.server "$PORT" --bind 0.0.0.0
+CMD ["python3", "/app/serve.py"]
