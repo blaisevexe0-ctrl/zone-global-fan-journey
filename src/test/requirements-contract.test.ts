@@ -126,6 +126,12 @@ describe("migration contract", () => {
   it("keeps likes and comments to the acting user", () => {
     expect(MIGRATION).toMatch(/create policy likes_own_write/i);
     expect(MIGRATION).toMatch(/create policy comments_own_write/i);
+    // Enabling RLS on likes/comments must not hide other people's threads and
+    // like counts from visitors who are not signed in.
+    expect(MIGRATION).toMatch(/alter table public\.likes enable row level security/i);
+    expect(MIGRATION).toMatch(/alter table public\.comments enable row level security/i);
+    expect(MIGRATION).toMatch(/create policy likes_public_read[\s\S]*?for select to anon, authenticated/i);
+    expect(MIGRATION).toMatch(/create policy comments_public_read[\s\S]*?for select to anon, authenticated/i);
   });
 
   it("restricts media uploads to the uploader's own storage folder", () => {
