@@ -86,7 +86,7 @@ export function CinematicIntro({ onDone, holdMs = 4200 }: { onDone: () => void; 
           Z
         </span>
         {/* Decorative overlay wordmark: deliberately not a heading, so every
-            page keeps exactly one real <h1> for its own content. */}
+            page keeps exactly one real level-one heading for its own content. */}
         <div className="intro-wordmark" aria-hidden="true">
           ZONÉ BOY
         </div>
