@@ -13,11 +13,13 @@ import { useUser } from '@/lib/auth';
 import { communityQuery, useMember, useMemberAction } from '@/lib/features';
 import { filterFeed, type FeedPost } from '@/lib/feature-rules';
 import { dateOnly } from '@/lib/format';
+import { resolveAuthor } from '@/lib/attribution';
 export async function sharePost(id:string){const url=`${window.location.origin}/community/post/${id}`;try{if(navigator.share)await navigator.share({title:'ZONÉ Community',url});else{await navigator.clipboard.writeText(url);toast.success('Post link copied.');}}catch(e){if(!(e instanceof DOMException && e.name==='AbortError'))toast.error('Could not share this post.');}}
 export function PostCard({post,artistName}:{post:FeedPost;artistName?:string}){
  const user=useUser().data; const member=useMember(); const action=useMemberAction(); const liked=member.data?.likes.includes(post.id)??false;
+ const author=resolveAuthor(post,{artistName});
  return <article className="min-w-0 overflow-hidden rounded-lg border border-border bg-card">
-  <div className="flex flex-wrap items-center justify-between gap-2 p-5 pb-3"><div><p className="font-semibold">{post.source_kind ? artistName||'CM ENTERTAINMENT':'ZONÉ Fan'}</p><p className="mt-1 text-xs text-muted-foreground">{dateOnly(post.created_at)}</p></div>{post.source_kind&&<Badge>Official</Badge>}</div>
+  <div className="flex flex-wrap items-center justify-between gap-2 p-5 pb-3"><div><p className="font-semibold">{author.name}</p><p className="mt-1 text-xs text-muted-foreground">{dateOnly(post.created_at)}</p></div>{author.verified&&<Badge>Official</Badge>}</div>
   <Link to="/community/post/$id" params={{id:post.id}} className="block"><p className="whitespace-pre-line break-words px-5 pb-5 text-sm leading-relaxed">{post.content}</p>{post.image_url&&<img src={post.image_url} alt="Post attachment" loading="lazy" className="max-h-[520px] w-full object-contain"/>}</Link>
   <div className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-3">
    {user?<Button variant="ghost" size="sm" aria-label={liked?'Unlike post':'Like post'} aria-pressed={liked} disabled={action.isPending} onClick={()=>action.mutate({action:'like',postId:post.id,liked})} className={liked?'text-destructive':''}><Heart className={liked?'fill-current':''}/>{post.likes}</Button>:<Button asChild variant="ghost" size="sm"><Link to="/auth"><Heart/>{post.likes}</Link></Button>}
