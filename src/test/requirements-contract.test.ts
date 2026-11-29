@@ -82,6 +82,14 @@ describe("cinematic intro controls", () => {
     expect(INTRO_TSX).toMatch(/aria-modal/);
     expect(INTRO_TSX).toMatch(/intro-session/);
   });
+
+  it("never adds a second h1, so each page keeps one real heading", () => {
+    // The overlay used to render <h1 class="intro-wordmark">ZONÉ BOY</h1>, which
+    // gave every page two h1 elements and made `h1` an ambiguous locator.
+    expect(INTRO_TSX).not.toMatch(/<h1[\s>]/);
+    expect(INTRO_TSX).toMatch(/className="intro-wordmark"/);
+    expect(INTRO_TSX).toMatch(/className="intro-wordmark"[^>]*aria-hidden/);
+  });
 });
 
 describe("migration contract", () => {
@@ -103,7 +111,10 @@ describe("migration contract", () => {
   it("only administrators may publish or edit official announcements", () => {
     expect(MIGRATION).toMatch(/create policy announcements_admin_insert/i);
     expect(MIGRATION).toMatch(/create policy announcements_admin_update/i);
-    expect(MIGRATION).toMatch(/public\.is_admin\(auth\.uid\(\)\)/);
+    // public.is_admin() is defined with no arguments in the base schema; calling
+    // is_admin(auth.uid()) would abort the migration with "function does not exist".
+    expect(MIGRATION).toMatch(/public\.is_admin\(\)/);
+    expect(MIGRATION).not.toMatch(/public\.is_admin\(auth\.uid\(\)\)/);
     expect(MIGRATION).toMatch(/author_id is null or author_id = auth\.uid\(\)/i);
   });
 
@@ -114,6 +125,12 @@ describe("migration contract", () => {
     const scoped = MIGRATION.match(/public\.is_artist_account\(artist_id\)/g) ?? [];
     expect(scoped.length).toBeGreaterThanOrEqual(3);
     expect(MIGRATION).toMatch(/user_id = auth\.uid\(\)/);
+  });
+
+  it("lets an artist read back their own drafts and posting history", () => {
+    // posts_read only exposes published rows, so drafts need their own policy.
+    expect(MIGRATION).toMatch(/create policy posts_artist_read_own/i);
+    expect(MIGRATION).toMatch(/for select to authenticated[\s\S]*?user_id = auth\.uid\(\)/i);
   });
 
   it("links each login to exactly one artist row", () => {

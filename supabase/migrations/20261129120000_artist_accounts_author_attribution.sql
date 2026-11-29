@@ -47,13 +47,13 @@ ALTER TABLE public.artist_accounts ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS artist_accounts_read_own ON public.artist_accounts;
 CREATE POLICY artist_accounts_read_own ON public.artist_accounts
   FOR SELECT TO authenticated
-  USING (user_id = auth.uid() OR public.is_admin(auth.uid()));
+  USING (user_id = auth.uid() OR public.is_admin());
 
 DROP POLICY IF EXISTS artist_accounts_admin_write ON public.artist_accounts;
 CREATE POLICY artist_accounts_admin_write ON public.artist_accounts
   FOR ALL TO authenticated
-  USING (public.is_admin(auth.uid()))
-  WITH CHECK (public.is_admin(auth.uid()));
+  USING (public.is_admin())
+  WITH CHECK (public.is_admin());
 
 /* ------------------------------------------------------------------ *
  * 3. Authorization helpers
@@ -107,18 +107,26 @@ CREATE POLICY posts_artist_delete ON public.posts
   FOR DELETE TO authenticated
   USING (public.is_artist_account(artist_id) AND user_id = auth.uid());
 
+-- The existing posts_read policy only exposes rows whose status is 'published'.
+-- Without this, an artist could save a draft but never see it again, so drafts
+-- and the posting history in the artist studio would appear to vanish.
+DROP POLICY IF EXISTS posts_artist_read_own ON public.posts;
+CREATE POLICY posts_artist_read_own ON public.posts
+  FOR SELECT TO authenticated
+  USING (user_id = auth.uid() AND public.is_artist_account(artist_id));
+
 -- Existing announcements may only be written by administrators, and the stored
 -- publisher must be the authenticated administrator.
 DROP POLICY IF EXISTS announcements_admin_insert ON public."Announcement";
 CREATE POLICY announcements_admin_insert ON public."Announcement"
   FOR INSERT TO authenticated
-  WITH CHECK (public.is_admin(auth.uid()) AND (author_id IS NULL OR author_id = auth.uid()));
+  WITH CHECK (public.is_admin() AND (author_id IS NULL OR author_id = auth.uid()));
 
 DROP POLICY IF EXISTS announcements_admin_update ON public."Announcement";
 CREATE POLICY announcements_admin_update ON public."Announcement"
   FOR UPDATE TO authenticated
-  USING (public.is_admin(auth.uid()))
-  WITH CHECK (public.is_admin(auth.uid()));
+  USING (public.is_admin())
+  WITH CHECK (public.is_admin());
 
 /* ------------------------------------------------------------------ *
  * 5. likes / comments: authenticated users, own rows only

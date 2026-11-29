@@ -94,7 +94,9 @@
   animation: intro-z-reveal 1500ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .intro-wordmark {
-  margin-top: 0.35rem;
+  /* Was an <h1>; these margins keep the original heading spacing now that the
+     wordmark is a decorative div. */
+  margin: 0.35rem 0 0.67em;
   font-family: Unbounded, Manrope, system-ui, sans-serif;
   font-weight: 700;
   font-size: clamp(1.35rem, 4.6vw, 2.9rem);
