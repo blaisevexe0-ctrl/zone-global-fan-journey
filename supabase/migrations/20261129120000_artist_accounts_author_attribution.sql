@@ -139,6 +139,21 @@ CREATE POLICY comments_own_write ON public.comments
   USING (user_id = auth.uid())
   WITH CHECK (user_id = auth.uid());
 
+-- Likes and comments are public reading material: the community feed and the
+-- homepage LATEST ARTIST UPDATES section render like counts and comment
+-- threads for visitors who are not signed in. Without these read policies the
+-- owner-only rules above would hide every other person's likes and comments
+-- as soon as RLS is enabled on these two tables.
+DROP POLICY IF EXISTS likes_public_read ON public.likes;
+CREATE POLICY likes_public_read ON public.likes
+  FOR SELECT TO anon, authenticated
+  USING (true);
+
+DROP POLICY IF EXISTS comments_public_read ON public.comments;
+CREATE POLICY comments_public_read ON public.comments
+  FOR SELECT TO anon, authenticated
+  USING (true);
+
 /* ------------------------------------------------------------------ *
  * 6. Storage: artists upload into their own folder only
  * ------------------------------------------------------------------ */
