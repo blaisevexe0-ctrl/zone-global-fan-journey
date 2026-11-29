@@ -150,8 +150,24 @@ export function promotionsTableMissing(error: unknown): boolean {
   return e.code === "PGRST205" || e.code === "42P01" || /promotions.*(does not exist|schema cache)/i.test(e.message ?? "");
 }
 
+/**
+ * Retry policy for the promotions queries.
+ *
+ * PostgREST answers 404 for a table that has not been migrated yet, and that request can
+ * never start succeeding on a retry. Retrying it is what left /promotions spinning on its
+ * loading state for seconds while three identical requests failed. A schema-missing error
+ * therefore resolves immediately so the page can render its empty state, while a genuinely
+ * transient failure still gets one quick retry.
+ */
+export function promotionsRetry(failureCount: number, error: unknown): boolean {
+  if (promotionsTableMissing(error)) return false;
+  return failureCount < 1;
+}
+
 export const livePromotionsQuery = queryOptions({
   queryKey: ["promotions", "live"],
+  retry: promotionsRetry,
+  retryDelay: 400,
   queryFn: async () => {
     const rows = await q<Promotion[]>(
       sb
@@ -167,6 +183,8 @@ export const livePromotionsQuery = queryOptions({
 
 export const allPromotionsQuery = queryOptions({
   queryKey: ["promotions", "all"],
+  retry: promotionsRetry,
+  retryDelay: 400,
   queryFn: () => q<Promotion[]>(sb.from("promotions").select("*").order("created_at", { ascending: false })),
 });
 

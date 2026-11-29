@@ -58,15 +58,22 @@ function PromotionsPage() {
   if (error) {
     return (
       <>
-        <PageHeader eyebrow="CM ENTERTAINMENT" title="Promotions" />
+        <PageHeader
+          eyebrow="CM ENTERTAINMENT"
+          title="Promotions"
+          subtitle="Official campaigns, sales and announcements from the agency."
+        />
         <Container>
           {promotionsTableMissing(error) ? (
             <Empty
-              title="Promotions are not set up yet"
-              body="The promotions table has not been created in your Supabase project. An administrator runs supabase/migrations/20261129130000_promotions_system.sql to enable this page."
+              title="No promotions running right now"
+              body="Official campaigns appear here as soon as CM ENTERTAINMENT publishes them. Administrators: apply supabase/migrations/20261129130000_promotions_system.sql to enable this page."
             />
           ) : (
-            <Empty title="Promotions could not be loaded" body={(error as Error).message} />
+            <Empty
+              title="Promotions could not be loaded"
+              body={`${(error as Error).message || "The promotions service did not respond."} Please refresh in a moment.`}
+            />
           )}
         </Container>
       </>
