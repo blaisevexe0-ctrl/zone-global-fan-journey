@@ -34,6 +34,7 @@ import { Route as MusicRouteImport } from './routes/music'
 import { Route as MusicVideosRouteImport } from './routes/music-videos'
 import { Route as NewsRouteImport } from './routes/news'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as PromotionsRouteImport } from './routes/promotions'
 import { Route as SchedulesRouteImport } from './routes/schedules'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as SinglesRouteImport } from './routes/singles'
@@ -175,6 +176,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PromotionsRoute = PromotionsRouteImport.update({
+  id: '/promotions',
+  path: '/promotions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SchedulesRoute = SchedulesRouteImport.update({
   id: '/schedules',
   path: '/schedules',
@@ -282,6 +288,7 @@ export interface FileRoutesByFullPath {
   '/music-videos': typeof MusicVideosRoute
   '/news': typeof NewsRoute
   '/privacy': typeof PrivacyRoute
+  '/promotions': typeof PromotionsRoute
   '/schedules': typeof SchedulesRoute
   '/shop': typeof ShopRouteWithChildren
   '/singles': typeof SinglesRoute
@@ -324,6 +331,7 @@ export interface FileRoutesByTo {
   '/music-videos': typeof MusicVideosRoute
   '/news': typeof NewsRoute
   '/privacy': typeof PrivacyRoute
+  '/promotions': typeof PromotionsRoute
   '/schedules': typeof SchedulesRoute
   '/shop': typeof ShopRouteWithChildren
   '/singles': typeof SinglesRoute
@@ -368,6 +376,7 @@ export interface FileRoutesById {
   '/music-videos': typeof MusicVideosRoute
   '/news': typeof NewsRoute
   '/privacy': typeof PrivacyRoute
+  '/promotions': typeof PromotionsRoute
   '/schedules': typeof SchedulesRoute
   '/shop': typeof ShopRouteWithChildren
   '/singles': typeof SinglesRoute
@@ -412,6 +421,7 @@ export interface FileRouteTypes {
     | '/music-videos'
     | '/news'
     | '/privacy'
+    | '/promotions'
     | '/schedules'
     | '/shop'
     | '/singles'
@@ -454,6 +464,7 @@ export interface FileRouteTypes {
     | '/music-videos'
     | '/news'
     | '/privacy'
+    | '/promotions'
     | '/schedules'
     | '/shop'
     | '/singles'
@@ -497,6 +508,7 @@ export interface FileRouteTypes {
     | '/music-videos'
     | '/news'
     | '/privacy'
+    | '/promotions'
     | '/schedules'
     | '/shop'
     | '/singles'
@@ -541,6 +553,7 @@ export interface RootRouteChildren {
   MusicVideosRoute: typeof MusicVideosRoute
   NewsRoute: typeof NewsRoute
   PrivacyRoute: typeof PrivacyRoute
+  PromotionsRoute: typeof PromotionsRoute
   SchedulesRoute: typeof SchedulesRoute
   ShopRoute: typeof ShopRouteWithChildren
   SinglesRoute: typeof SinglesRoute
@@ -728,6 +741,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/promotions': {
+      id: '/promotions'
+      path: '/promotions'
+      fullPath: '/promotions'
+      preLoaderRoute: typeof PromotionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/schedules': {
@@ -919,6 +939,7 @@ const rootRouteChildren: RootRouteChildren = {
   MusicVideosRoute: MusicVideosRoute,
   NewsRoute: NewsRoute,
   PrivacyRoute: PrivacyRoute,
+  PromotionsRoute: PromotionsRoute,
   SchedulesRoute: SchedulesRoute,
   ShopRoute: ShopRouteWithChildren,
   SinglesRoute: SinglesRoute,
