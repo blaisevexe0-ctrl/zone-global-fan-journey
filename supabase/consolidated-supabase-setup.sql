@@ -1161,7 +1161,7 @@ create policy media_artist_delete on storage.objects
 -- of being silently overwritten. artist_accounts has PK(user_id) and
 -- UNIQUE(artist_id), so one login maps to exactly one artist and back.
 -- ============================================================================
-create temp table _artist_login_map (member text primary key, email text not null) on commit drop;
+create temp table _artist_login_map (member text primary key, email text not null) on commit preserve rows;
 insert into _artist_login_map (member, email) values
   ('seoha', 'seoha.zoneboy@gmail.com'),
   ('jun',   'jun.zoneboy@gmail.com'),
