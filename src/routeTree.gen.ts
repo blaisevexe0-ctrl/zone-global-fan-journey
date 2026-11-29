@@ -16,6 +16,7 @@ import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AlbumsRouteImport } from './routes/albums'
 import { Route as AnnouncementsRouteImport } from './routes/announcements'
+import { Route as ArtistStudioRouteImport } from './routes/artist-studio'
 import { Route as ArtistsRouteImport } from './routes/artists'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CartRouteImport } from './routes/cart'
@@ -82,6 +83,11 @@ const AlbumsRoute = AlbumsRouteImport.update({
 const AnnouncementsRoute = AnnouncementsRouteImport.update({
   id: '/announcements',
   path: '/announcements',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArtistStudioRoute = ArtistStudioRouteImport.update({
+  id: '/artist-studio',
+  path: '/artist-studio',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ArtistsRoute = ArtistsRouteImport.update({
@@ -258,6 +264,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/albums': typeof AlbumsRoute
   '/announcements': typeof AnnouncementsRouteWithChildren
+  '/artist-studio': typeof ArtistStudioRoute
   '/artists': typeof ArtistsRouteWithChildren
   '/auth': typeof AuthRoute
   '/cart': typeof CartRoute
@@ -299,6 +306,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/albums': typeof AlbumsRoute
   '/announcements': typeof AnnouncementsRouteWithChildren
+  '/artist-studio': typeof ArtistStudioRoute
   '/artists': typeof ArtistsRouteWithChildren
   '/auth': typeof AuthRoute
   '/cart': typeof CartRoute
@@ -342,6 +350,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/albums': typeof AlbumsRoute
   '/announcements': typeof AnnouncementsRouteWithChildren
+  '/artist-studio': typeof ArtistStudioRoute
   '/artists': typeof ArtistsRouteWithChildren
   '/auth': typeof AuthRoute
   '/cart': typeof CartRoute
@@ -385,6 +394,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/albums'
     | '/announcements'
+    | '/artist-studio'
     | '/artists'
     | '/auth'
     | '/cart'
@@ -426,6 +436,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/albums'
     | '/announcements'
+    | '/artist-studio'
     | '/artists'
     | '/auth'
     | '/cart'
@@ -468,6 +479,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/albums'
     | '/announcements'
+    | '/artist-studio'
     | '/artists'
     | '/auth'
     | '/cart'
@@ -511,6 +523,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   AlbumsRoute: typeof AlbumsRoute
   AnnouncementsRoute: typeof AnnouncementsRouteWithChildren
+  ArtistStudioRoute: typeof ArtistStudioRoute
   ArtistsRoute: typeof ArtistsRouteWithChildren
   AuthRoute: typeof AuthRoute
   CartRoute: typeof CartRoute
@@ -589,6 +602,13 @@ declare module '@tanstack/react-router' {
       path: '/announcements'
       fullPath: '/announcements'
       preLoaderRoute: typeof AnnouncementsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/artist-studio': {
+      id: '/artist-studio'
+      path: '/artist-studio'
+      fullPath: '/artist-studio'
+      preLoaderRoute: typeof ArtistStudioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/artists': {
@@ -881,6 +901,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   AlbumsRoute: AlbumsRoute,
   AnnouncementsRoute: AnnouncementsRouteWithChildren,
+  ArtistStudioRoute: ArtistStudioRoute,
   ArtistsRoute: ArtistsRouteWithChildren,
   AuthRoute: AuthRoute,
   CartRoute: CartRoute,
