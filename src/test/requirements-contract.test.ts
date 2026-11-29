@@ -1,17 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 
 /**
- * Regression guards for the two requirements that live outside TypeScript:
- * the intro palette (visual identity) and the database contract in the
+ * Regression guards for the requirements that live outside TypeScript:
+ * the intro's monochrome palette, and the database contract in the
  * Supabase migration (author attribution + per-artist authorization).
+ *
+ * These read the real files, so a future edit that reintroduces blue/cyan,
+ * a destructive migration statement or a missing artist policy fails here.
  */
 
-const read = (relativePath: string) =>
-  readFileSync(fileURLToPath(new URL(`../../${relativePath}`, import.meta.url)), "utf8");
+const read = (relativePath: string) => readFileSync(resolve(process.cwd(), relativePath), "utf8");
 
 const INTRO_CSS = read("src/styles/cinematic-intro.css");
+const INTRO_TSX = read("src/components/site/CinematicIntro.tsx");
 const MIGRATION = read("supabase/migrations/20261129120000_artist_accounts_author_attribution.sql");
 const LINKING = read("supabase/artist-account-linking.sql");
 
@@ -42,35 +45,50 @@ function rgbColors(css: string): Rgb[] {
 describe("cinematic intro palette", () => {
   const colors = [...hexColors(INTRO_CSS), ...rgbColors(INTRO_CSS)];
 
-  it("uses a black base for the full-screen stage", () => {
+  it("uses a pure black stage", () => {
     expect(INTRO_CSS).toMatch(/\.intro-root\s*\{[^}]*background:\s*#000\b/s);
   });
 
-  it("declares an actual colour palette", () => {
+  it("declares a real colour palette rather than a static image", () => {
     expect(colors.length).toBeGreaterThan(10);
+    expect(INTRO_CSS).not.toMatch(/url\(\s*['"]?https?:/);
   });
 
-  it("contains no blue or cyan tint (black / gray / silver / white only)", () => {
+  it("stays inside black / gray / silver / white — no blue or cyan tint", () => {
     const tinted = colors.filter(({ r, g, b }) => b - r > 18 || b - g > 12);
     expect(tinted).toEqual([]);
   });
 
-  it("does not name blue or cyan anywhere", () => {
-    expect(INTRO_CSS.toLowerCase()).not.toMatch(/\b(blue|cyan|teal|indigo|violet)\b/);
+  it("never names a non-monochrome colour", () => {
+    expect(INTRO_CSS.toLowerCase()).not.toMatch(/\b(blue|cyan|teal|indigo|violet|magenta)\b/);
   });
 
-  it("renders the ZONÉ BOY wordmark and an accessible skip control", () => {
-    expect(INTRO_CSS).toMatch(/\.intro-wordmark/);
-    expect(INTRO_CSS).toMatch(/\.intro-skip/);
+  it("honours reduced-motion preferences", () => {
     expect(INTRO_CSS).toMatch(/prefers-reduced-motion/);
   });
 });
 
+describe("cinematic intro controls", () => {
+  it("reveals the official wordmark", () => {
+    expect(INTRO_TSX).toContain("ZONÉ BOY");
+  });
+
+  it("provides Skip Intro and Replay Intro controls", () => {
+    expect(INTRO_TSX).toContain('data-testid="intro-skip"');
+    expect(INTRO_TSX).toContain('data-testid="intro-replay"');
+  });
+
+  it("is a modal that does not block the homepage underneath", () => {
+    expect(INTRO_TSX).toMatch(/aria-modal/);
+    expect(INTRO_TSX).toMatch(/intro-session/);
+  });
+});
+
 describe("migration contract", () => {
-  it("is additive: no destructive statements", () => {
+  it("is additive: no destructive statements on user data", () => {
     expect(MIGRATION).not.toMatch(/drop\s+table/i);
-    expect(MIGRATION).not.toMatch(/truncate/i);
-    expect(MIGRATION).not.toMatch(/delete\s+from/i);
+    expect(MIGRATION).not.toMatch(/\btruncate\b/i);
+    expect(MIGRATION).not.toMatch(/\bdelete\s+from\b/i);
     expect(MIGRATION).toMatch(/add column if not exists/i);
   });
 
@@ -78,17 +96,18 @@ describe("migration contract", () => {
     expect(MIGRATION).toMatch(/author_id/);
     expect(MIGRATION).toMatch(/author_kind/);
     expect(MIGRATION).toMatch(/author_name/);
-    // Backfill must never overwrite an attribution that already exists.
+    // The backfill must never overwrite an attribution that already exists.
     expect(MIGRATION).toMatch(/where author_kind is null/i);
   });
 
-  it("only administrators may publish official announcements", () => {
+  it("only administrators may publish or edit official announcements", () => {
     expect(MIGRATION).toMatch(/create policy announcements_admin_insert/i);
+    expect(MIGRATION).toMatch(/create policy announcements_admin_update/i);
     expect(MIGRATION).toMatch(/public\.is_admin\(auth\.uid\(\)\)/);
     expect(MIGRATION).toMatch(/author_id is null or author_id = auth\.uid\(\)/i);
   });
 
-  it("scopes artist writes to the artist they own", () => {
+  it("scopes artist writes to the artist account that owns them", () => {
     expect(MIGRATION).toMatch(/create policy posts_artist_insert/i);
     expect(MIGRATION).toMatch(/create policy posts_artist_update/i);
     expect(MIGRATION).toMatch(/create policy posts_artist_delete/i);
@@ -97,10 +116,16 @@ describe("migration contract", () => {
     expect(MIGRATION).toMatch(/user_id = auth\.uid\(\)/);
   });
 
-  it("defines the artist account link table with a unique artist per login", () => {
+  it("links each login to exactly one artist row", () => {
     expect(MIGRATION).toMatch(/create table if not exists public\.artist_accounts/i);
     expect(MIGRATION).toMatch(/user_id uuid primary key references auth\.users/i);
-    expect(MIGRATION).toMatch(/unique \(artist_id\)/i);
+    expect(MIGRATION).toMatch(/unique\s*\(\s*artist_id\s*\)/i);
+    expect(MIGRATION).toMatch(/create policy artist_accounts_read_own/i);
+  });
+
+  it("keeps likes and comments to the acting user", () => {
+    expect(MIGRATION).toMatch(/create policy likes_own_write/i);
+    expect(MIGRATION).toMatch(/create policy comments_own_write/i);
   });
 
   it("restricts media uploads to the uploader's own storage folder", () => {
@@ -114,7 +139,7 @@ describe("artist account linking script", () => {
   it("links by e-mail without deleting or overwriting anything", () => {
     expect(LINKING).toMatch(/insert into public\.artist_accounts/i);
     expect(LINKING).toMatch(/on conflict do nothing/i);
-    expect(LINKING).not.toMatch(/delete\s+from/i);
+    expect(LINKING).not.toMatch(/\bdelete\s+from\b/i);
     expect(LINKING).not.toMatch(/drop\s+table/i);
   });
 
