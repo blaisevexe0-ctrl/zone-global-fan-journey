@@ -680,10 +680,6 @@ GRANT EXECUTE ON FUNCTION public.zone_create_product_order(jsonb,jsonb) TO authe
 -- ============================================================
 -- SOURCE MIGRATION: 20261129120000_artist_accounts_author_attribution.sql
 -- ============================================================
-/* 
- * 1. Author attribution (fixes "announcements appear as ZONÉ FAN")
- * 
-
 ALTER TABLE public.posts
   ADD COLUMN IF NOT EXISTS author_id uuid,
   ADD COLUMN IF NOT EXISTS author_kind text,
@@ -705,10 +701,6 @@ UPDATE public.posts
        author_name = 'CM ENTERTAINMENT'
  WHERE author_kind IS NULL
    AND source_kind IS NOT NULL;
-/* 
- * 2. Official artist accounts
- * 
-
 CREATE TABLE IF NOT EXISTS public.artist_accounts (
   user_id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   artist_id bigint NOT NULL REFERENCES public.artists(id) ON DELETE CASCADE,
@@ -727,11 +719,6 @@ CREATE POLICY artist_accounts_admin_write ON public.artist_accounts
   FOR ALL TO authenticated
   USING (public.is_admin())
   WITH CHECK (public.is_admin());
-/* 
- * 3. Authorization helpers
- * 
-
-
 CREATE OR REPLACE FUNCTION public.is_artist_account(target_artist_id bigint)
 RETURNS boolean
 LANGUAGE sql
@@ -753,10 +740,6 @@ SET search_path = public
 AS $$
   SELECT artist_id FROM public.artist_accounts WHERE user_id = auth.uid() LIMIT 1;
 $$;
-/* 
- * 4. posts policies — artists manage only their own artist posts
- * 
-
 DROP POLICY IF EXISTS posts_artist_insert ON public.posts;
 DROP POLICY IF EXISTS posts_artist_insert ON public.posts;;
 CREATE POLICY posts_artist_insert ON public.posts
@@ -793,10 +776,6 @@ CREATE POLICY announcements_admin_update ON public."Announcement"
   FOR UPDATE TO authenticated
   USING (public.is_admin())
   WITH CHECK (public.is_admin());
-/* 
- * 5. likes / comments: authenticated users, own rows only
- * 
-
 ALTER TABLE public.likes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.comments ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS likes_own_write ON public.likes;
@@ -821,10 +800,6 @@ DROP POLICY IF EXISTS comments_public_read ON public.comments;;
 CREATE POLICY comments_public_read ON public.comments
   FOR SELECT TO anon, authenticated
   USING (true);
-/* 
- * 6. Storage: artists upload into their own folder only
- * 
-
 DROP POLICY IF EXISTS media_artist_upload ON storage.objects;
 DROP POLICY IF EXISTS media_artist_upload ON storage.objects;;
 CREATE POLICY media_artist_upload ON storage.objects
@@ -847,10 +822,6 @@ CREATE POLICY media_artist_delete ON storage.objects
 -- ============================================================
 -- SOURCE MIGRATION: 20261129130000_promotions_system.sql
 -- ============================================================
-/* 
- * 1. Promotions table
- * 
-
 CREATE TABLE IF NOT EXISTS public.promotions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   title text NOT NULL,
@@ -897,12 +868,6 @@ DROP TRIGGER IF EXISTS promotions_touch_updated_at ON public.promotions;;
 CREATE TRIGGER promotions_touch_updated_at
   BEFORE UPDATE ON public.promotions
   FOR EACH ROW EXECUTE FUNCTION public.touch_promotions_updated_at();
-/* 
- * 2. Row Level Security
- *    Visitors may read only promotions that are published and inside
- *    their date window. Only administrators may write.
- * 
-
 ALTER TABLE public.promotions ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS promotions_public_read ON public.promotions;
 DROP POLICY IF EXISTS promotions_public_read ON public.promotions;;
@@ -924,21 +889,8 @@ CREATE POLICY promotions_admin_write ON public.promotions
   FOR ALL TO authenticated
   USING (public.is_admin())
   WITH CHECK (public.is_admin());
-/* 
- * 3. Grants
- *    Writes stay gated by RLS above;
-these grants only allow the roles
- *    to attempt the statements at all on projects with default privileges revoked.
- * 
-
 GRANT SELECT ON public.promotions TO anon, authenticated;
 GRANT INSERT, UPDATE, DELETE ON public.promotions TO authenticated;
-/* 
- * 4. Verification (read-only, safe to run after the migration)
- *
- *   SELECT relrowsecurity FROM pg_class WHERE oid = 'public.promotions'::regclass;
-*   SELECT count(*) FROM public.promotions;
-*;
 
 -- ============================================================================
 -- SECTION 9 — AUTHOR ATTRIBUTION REPAIR
