@@ -48,7 +48,7 @@ function Profile() {
       {gallery.length > 0 && <div className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-4">{gallery.map((g) => <img key={g} src={g} alt="" loading="lazy" className="aspect-square rounded-lg object-cover" />)}</div>}
       {rel.length > 0 && <><h2 className="mb-4 mt-12 text-xl font-bold uppercase">Discography</h2><div className="grid grid-cols-2 gap-6 md:grid-cols-4">{rel.map((r) => <ReleaseCard key={r["id"]} r={r} />)}</div></>}
       <section id="artist-updates" aria-labelledby="artist-updates-title" className="mt-12 border-t border-border pt-10">
-        <h2 id="artist-updates-title" className="mb-4 text-xl font-bold uppercase">Artist Updates</h2>
+        <h2 id="artist-updates-title" className="mb-4 font-display text-xl font-bold">Artist Updates</h2>
         {updates.isLoading ? (
           <p className="text-sm text-muted-foreground">Loading updates…</p>
         ) : updates.error ? (
