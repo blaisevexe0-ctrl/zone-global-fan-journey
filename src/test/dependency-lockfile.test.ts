@@ -10,11 +10,22 @@
  * all blocked. These tests fail as soon as the lockfile drifts from
  * package.json again, which is exactly what `npm ci` rejects.
  */
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
+/** Walk up from the working directory until the project manifests are found. */
+const findRepoRoot = (): string => {
+  let current = resolve(process.cwd());
+  while (!existsSync(join(current, "package-lock.json"))) {
+    const parent = dirname(current);
+    if (parent === current) throw new Error("Could not locate package-lock.json from the test working directory");
+    current = parent;
+  }
+  return current;
+};
+
+const repoRoot = findRepoRoot();
 
 type Version = [number, number, number];
 
@@ -63,13 +74,13 @@ const satisfies = (version: string, range: string): boolean =>
         .every((token) => matchesComparator(parseVersion(version), token)),
     );
 
-const packageJson = JSON.parse(readFileSync(`${repoRoot}package.json`, "utf8")) as {
+const packageJson = JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8")) as {
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
   overrides?: Record<string, string>;
 };
 
-const lockfile = JSON.parse(readFileSync(`${repoRoot}package-lock.json`, "utf8")) as {
+const lockfile = JSON.parse(readFileSync(join(repoRoot, "package-lock.json"), "utf8")) as {
   lockfileVersion?: number;
   packages?: Record<string, { version?: string }>;
 };
