@@ -27,26 +27,43 @@ begin;
 do $pre$
 declare
   miss text[] := '{}';
+  soft text[] := '{}';
   t text;
 begin
   if to_regprocedure('auth.uid()') is null then miss := miss || 'auth.uid()'; end if;
   if to_regclass('auth.users') is null then miss := miss || 'auth.users'; end if;
   if to_regclass('storage.objects') is null then miss := miss || 'storage.objects'; end if;
   if to_regclass('storage.buckets') is null then miss := miss || 'storage.buckets'; end if;
-  foreach t in array array[
-    'profiles','user_roles','artists','posts','comments','likes','Announcement',
-    'releases','tour_events','ticket_types','products','product_orders',
-    'memberships','notifications','reservation_holds','ticket_orders',
-    'ticketing_records','platform_config'
-  ] loop
+  -- Tier 1 (fatal): the core tables this file alters and whose policies it
+  -- replaces. If these are absent this is not the CM ENTERTAINMENT database.
+  foreach t in array array['profiles','user_roles','artists','posts','Announcement'] loop
     if to_regclass('public.' || quote_ident(t)) is null then
       miss := miss || ('public.' || t);
     end if;
   end loop;
   if array_length(miss, 1) > 0 then
-    raise exception 'PREFLIGHT FAILED — missing dependencies: %. This file expects the existing CM ENTERTAINMENT database. Nothing was changed.', array_to_string(miss, ', ');
+    raise exception 'PREFLIGHT FAILED — missing core tables: %. This file expects the existing CM ENTERTAINMENT database. Nothing was changed.', array_to_string(miss, ', ');
   end if;
-  raise notice 'PREFLIGHT OK — base schema, auth and storage are present.';
+
+  -- Tier 2 (warning only): tables this file references but never creates.
+  -- A warning must never block the run: `releases` and `promotions` are
+  -- created later in this same file, so requiring them here would abort on a
+  -- database that is about to get them. Absent tables surface as a clear
+  -- error later, and the whole transaction rolls back with nothing lost.
+  foreach t in array array[
+    'comments','likes','tour_events','ticket_types','products','product_orders',
+    'memberships','notifications','reservation_holds','ticket_orders',
+    'ticketing_records','platform_config'
+  ] loop
+    if to_regclass('public.' || quote_ident(t)) is null then
+      soft := soft || ('public.' || t);
+    end if;
+  end loop;
+  if array_length(soft, 1) > 0 then
+    raise notice 'PREFLIGHT NOTE — referenced but not found: %. Statements that touch these will raise an error and the whole script rolls back; nothing is changed or lost. Report these names back to AppJet.', array_to_string(soft, ', ');
+  end if;
+
+  raise notice 'PREFLIGHT OK — core schema, auth and storage are present.';
 end $pre$;
 
 -- ============================================================
