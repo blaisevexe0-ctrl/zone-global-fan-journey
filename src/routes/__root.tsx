@@ -11,6 +11,7 @@ import { useEffect, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { IntroGate } from "@/components/site/CinematicIntro";
 import { supabase } from "@/integrations/supabase/client";
 
 import "../styles.css";
@@ -135,6 +136,7 @@ function RootComponent() {
           <Outlet />
         </main>
         <Footer />
+        <IntroGate />
       </div>
       <Toaster richColors position="top-center" />
     </QueryClientProvider>
