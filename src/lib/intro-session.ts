@@ -5,7 +5,9 @@
 
 export const INTRO_SESSION_KEY = "cm-entertainment:intro-seen";
 
-type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+export type IntroStore = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+
+type Store = IntroStore;
 
 /** sessionStorage when available (SSR, private mode and blocked storage are tolerated). */
 export function introStorage(): Store | null {
