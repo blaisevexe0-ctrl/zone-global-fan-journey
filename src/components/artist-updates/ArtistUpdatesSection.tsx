@@ -96,7 +96,7 @@ function CommentBox({ postId, onPosted }: { postId: string; onPosted: () => void
   );
 }
 
-function UpdateCard({ update, onChanged }: { update: ArtistUpdate; onChanged: () => void }) {
+export function UpdateCard({ update, onChanged }: { update: ArtistUpdate; onChanged: () => void }) {
   const user = useUser().data;
   const [showComments, setShowComments] = useState(false);
   const [liking, setLiking] = useState(false);

@@ -1,9 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { sb } from "@/lib/db";
 import { q, type Row } from "@/lib/queries";
 import { Artwork, Container, Empty, Loading } from "@/components/site/ui";
 import { ReleaseCard } from "@/components/site/cards";
+import { UpdateCard } from "@/components/artist-updates/ArtistUpdatesSection";
+import { artistUpdatesForQuery } from "@/lib/artist-updates";
 import { meta } from "@/lib/seo";
 
 export const Route = createFileRoute("/artists/$id")({
@@ -13,6 +15,10 @@ export const Route = createFileRoute("/artists/$id")({
 
 function Profile() {
   const { id } = Route.useParams();
+  const artistId = Number(id) || 0;
+  const queryClient = useQueryClient();
+  // This artist's published official updates, shown on their own profile page.
+  const updates = useQuery(artistUpdatesForQuery(artistId));
   const { data, isLoading } = useQuery({
     queryKey: ["artist", id],
     queryFn: async () => {
@@ -41,6 +47,30 @@ function Profile() {
       </div>
       {gallery.length > 0 && <div className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-4">{gallery.map((g) => <img key={g} src={g} alt="" loading="lazy" className="aspect-square rounded-lg object-cover" />)}</div>}
       {rel.length > 0 && <><h2 className="mb-4 mt-12 text-xl font-bold uppercase">Discography</h2><div className="grid grid-cols-2 gap-6 md:grid-cols-4">{rel.map((r) => <ReleaseCard key={r["id"]} r={r} />)}</div></>}
+      <section id="artist-updates" aria-labelledby="artist-updates-title" className="mt-12 border-t border-border pt-10">
+        <h2 id="artist-updates-title" className="mb-4 text-xl font-bold uppercase">Artist Updates</h2>
+        {updates.isLoading ? (
+          <p className="text-sm text-muted-foreground">Loading updates…</p>
+        ) : updates.error ? (
+          <p className="text-sm text-muted-foreground">Updates are unavailable right now.</p>
+        ) : (updates.data?.length ?? 0) > 0 ? (
+          <div className="grid gap-6 md:grid-cols-2">
+            {updates.data?.map((update) => (
+              <UpdateCard
+                key={update.id}
+                update={update}
+                onChanged={() => {
+                  void queryClient.invalidateQueries({ queryKey: ["artist-updates"] });
+                }}
+              />
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            No updates from {a["stage_name"] || a["name"]} yet. Published posts appear here automatically.
+          </p>
+        )}
+      </section>
     </Container>
   );
 }
