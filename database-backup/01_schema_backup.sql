@@ -1,0 +1,82 @@
+-- CM ENTERTAINMENT / ZONE GLOBAL FAN JOURNEY
+-- Repository-derived schema inventory. NOT a live Supabase schema dump.
+-- Source: the six migrations listed in RESTORE_INSTRUCTIONS.md, plus the
+-- generated client types at src/integrations/supabase/types.ts.
+-- No live catalog query or SQL execution was performed for this package.
+-- Do not apply this inventory as a migration. Obtain pg_dump --schema-only
+-- from the live project before treating it as a complete restorable schema.
+
+-- Relation names evidenced in repository migrations/types (not proof that
+-- every relation exists in the deployed database):
+-- public."Announcement", announcements, activity_logs, artist_follows,
+-- artists, comments, community_content, community_polls, contact_messages,
+-- content_reports, event_staff, fan_letters, likes, membership_applications,
+-- membership_plans, memberships, notifications, npc_accounts, npc_activity,
+-- platform_config, poll_totals, poll_votes, posts, product_orders,
+-- product_reviews, product_wishlist, products, profiles, refund_requests,
+-- releases, reservation_holds, saved_events, site_settings, ticket_orders,
+-- ticket_types, ticketing_records, tour_events, user_roles.
+-- Some names are referenced by migrations/types and their original DDL is not
+-- present in the inspected migration text; definitions are intentionally not
+-- guessed here. This list is a repository evidence inventory, not live proof.
+
+-- Additional tables created by repository migrations (DDL excerpted directly
+-- from migration 20261127075606...):
+-- public.releases: id uuid PK default gen_random_uuid(); title text NOT NULL;
+-- release_type text NOT NULL DEFAULT 'Single'; artist_id bigint;
+-- release_date date; cover_url text; description text; tracklist jsonb NOT NULL
+-- DEFAULT []; streaming_links jsonb NOT NULL DEFAULT {}; mv_url text;
+-- credits text; status text NOT NULL DEFAULT 'Draft'; created_at/updated_at
+-- timestamptz NOT NULL DEFAULT now(). Migration enables RLS and adds policies.
+-- public.membership_plans: id uuid PK; name text NOT NULL UNIQUE;
+-- description text; benefits jsonb NOT NULL DEFAULT []; price numeric NOT NULL
+-- DEFAULT 0; currency text NOT NULL DEFAULT 'PHP'; duration_days integer
+-- NOT NULL DEFAULT 365; active boolean NOT NULL DEFAULT true;
+-- sort_order integer NOT NULL DEFAULT 0; created_at/updated_at timestamptz.
+-- public.membership_applications: id uuid PK; user_id uuid NOT NULL;
+-- plan_id uuid NOT NULL REFERENCES membership_plans(id); full_name text NOT NULL;
+-- country/birth_year/note text; status text NOT NULL DEFAULT 'Pending';
+-- admin_note/member_code text; created_at/updated_at timestamptz.
+-- public.contact_messages: id uuid PK; user_id uuid; name/email/topic/message
+-- text (name/email/message NOT NULL; topic NOT NULL DEFAULT 'General');
+-- status text NOT NULL DEFAULT 'Open'; admin_response text; timestamps.
+-- public.content_reports: id uuid PK; user_id uuid NOT NULL; post_id/comment_id
+-- uuid; reason text NOT NULL; status text NOT NULL DEFAULT 'Open'; created_at.
+-- public.refund_requests: id uuid PK; user_id uuid NOT NULL; order_type/order_ref/
+-- reason text NOT NULL; status text NOT NULL DEFAULT 'Pending'; admin_note text;
+-- timestamps.
+-- public.saved_events: user_id uuid NOT NULL; event_id uuid NOT NULL REFERENCES
+-- tour_events(id) ON DELETE CASCADE; created_at; PK(user_id,event_id).
+-- public.activity_logs: id uuid PK; user_id uuid; action text NOT NULL;
+-- detail jsonb NOT NULL DEFAULT {}; created_at.
+-- public.site_settings: key text PK; payload jsonb NOT NULL DEFAULT {};
+-- created_at/updated_at timestamptz.
+-- Migration 20261128010107... additionally creates artist_follows, product_wishlist,
+-- product_reviews, fan_letters, community_content, community_polls, poll_votes,
+-- npc_accounts, npc_activity. Migration 20261128010240... creates poll_totals.
+-- Their full definitions are in the original migration files; preserve those
+-- files as the authoritative DDL rather than inferring unshown details here.
+
+-- Migration-added columns (repository evidence; check deployed schema):
+-- artists: slug, stage_name, position, birthday, socials, gallery, kind,
+-- sort_order. products: variants, gallery, published, currency, updated_at;
+-- product_orders: order_ref, variant, unit_price, shipping, tracking_number,
+-- payment_status, updated_at. posts: user_id, status, source_kind, source_id;
+-- comments: parent_id. products migration also adds artist_id FK, release_date,
+-- preorder fields (see 20261128011426...).
+
+-- Type detail is partly available in generated types.ts; it may be stale and is
+-- not a database dump. Relationships evidenced there include artist_follows.artist_id
+-- -> artists.id; community_content/community_polls/fan_letters.artist_id -> artists.id;
+-- membership_applications.plan_id -> membership_plans.id; saved_events.event_id
+-- -> tour_events.id; poll_totals/poll_votes.poll_id -> community_polls.id;
+-- product_wishlist/product_reviews.product_id -> products.id; and several
+-- post/product/event relationships. Migration DDL remains authoritative.
+
+-- SAFE LIVE CATALOG EXPORT (read-only, run only in authorized SQL Editor):
+-- For a restorable schema use the official Supabase CLI/database connection:
+--   supabase db dump --linked --schema public --file live_schema.sql
+-- This command requires an authorized project login/database access; do not
+-- place credentials in this repository. Compare its output with migrations.
+-- The package intentionally contains no fabricated INSERT data or claimed
+-- live schema. No enums were declared in the inspected migration evidence.

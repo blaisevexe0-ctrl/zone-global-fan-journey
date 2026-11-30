@@ -1,0 +1,55 @@
+-- Repository-derived RLS and policy evidence, NOT a live policy export.
+-- Migration policy statements below reflect repository migrations only; they
+-- may be incomplete or differ from production. Never use this as a replacement
+-- for a live catalog export. No RLS setting was changed by preparing this file.
+
+-- Policies explicitly present in migration 20261127075606...:
+-- profiles_public_read: profiles SELECT authenticated USING (true)
+-- profiles_own_insert: profiles INSERT authenticated WITH CHECK (id = auth.uid())
+-- profiles_own_update: profiles UPDATE authenticated USING/CHECK id = auth.uid()
+-- roles_admin_read: user_roles SELECT authenticated USING public.is_admin()
+-- announcement_admin_write: "Announcement" ALL authenticated admin only
+-- artists_public: artists SELECT anon/authenticated when Status='Published' or admin
+-- artists_admin: artists ALL authenticated admin only
+-- tour_admin / types_admin: tour_events / ticket_types ALL authenticated admin only
+-- orders_admin_update: ticket_orders UPDATE authenticated admin only
+-- memberships_admin_write: memberships UPDATE authenticated admin only
+-- products_public: products SELECT anon/authenticated when published or admin
+-- products_admin: products ALL authenticated admin only
+-- porders_own: product_orders SELECT own user or admin
+-- porders_admin: product_orders UPDATE admin only
+-- posts_read: published, own, or admin; posts_insert: own published post and
+-- artist_id IS NULL; posts_own_delete: own or admin; posts_admin: admin UPDATE
+-- comments_read / likes_read: public SELECT; comments_insert: own;
+-- comments_delete: own or admin; likes_insert/delete: own
+-- releases_public/admin; plans_public/admin; mapp_read/insert/admin;
+-- contact_insert/read/admin; reports_insert/read/admin; refunds_insert/read/admin;
+-- saved_own; logs_admin_read/insert; site_public/site_admin.
+
+-- Additional policy names/statements explicitly visible in migrations:
+-- media_admin_all on storage.objects: ALL authenticated, bucket_id='media'
+-- and public.is_admin() for USING and WITH CHECK.
+-- zone_posts_admin_insert: posts INSERT admin; zone_posts_owner_read: posts
+-- SELECT own user. follows_own and wishlist_own enforce user_id=auth.uid().
+-- reviews_read permits Published/own/admin; reviews_admin admin UPDATE.
+-- letters_read permits own/admin; letters_send requires own, Sent, no response;
+-- letters_admin admin UPDATE. content_public/admin; polls_public/admin;
+-- votes_own; votes_insert; npc_admin; npc_activity_admin; totals_read (published poll).
+
+-- Repository migrations include GRANT statements. They are intentionally not
+-- repeated as a live permission snapshot: grants and policies can change
+-- independently in the Dashboard. RLS is enabled explicitly on various new
+-- tables; migration snippets do not establish the current RLS state for every
+-- pre-existing relation.
+
+-- SAFE LIVE POLICY/RLS INVENTORY (read-only; run in authorized SQL Editor):
+-- SELECT n.nspname AS schema_name, c.relname AS table_name,
+--        c.relrowsecurity AS rls_enabled, c.relforcerowsecurity AS rls_forced,
+--        p.polname, p.polcmd, p.polpermissive, p.polroles,
+--        pg_get_expr(p.polqual,p.polrelid) AS using_expression,
+--        pg_get_expr(p.polwithcheck,p.polrelid) AS check_expression
+-- FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+-- LEFT JOIN pg_policy p ON p.polrelid=c.oid
+-- WHERE n.nspname IN ('public','storage') AND c.relkind IN ('r','p')
+-- ORDER BY n.nspname,c.relname,p.polname;
+-- Export results securely. Do not disable RLS or broaden privileges during backup.

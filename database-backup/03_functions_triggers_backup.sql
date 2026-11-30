@@ -1,0 +1,47 @@
+-- Repository-derived function/trigger inventory, not a live routine dump.
+-- Definitions/behavior listed below are evidenced by the six migrations;
+-- repository migrations must be consulted for exact complete bodies and grants.
+-- No function or trigger was created or executed by preparing this file.
+
+-- Functions defined/replaced in migration 20261127075606...:
+-- assign_ticketing_admin() [trigger; assigns roles/profiles upon auth signup]
+-- is_admin() [security definer SQL helper]
+-- zone_touch() [trigger helper updating updated_at]
+-- zone_reserve(uuid,uuid,integer,jsonb,text,text)
+-- zone_release_hold(uuid)
+-- zone_set_sales(uuid,text,timestamptz,timestamptz)
+-- zone_create_product_order(jsonb,jsonb) [later replaced in migration 20261128011426...]
+-- zone_cancel_product_order(text)
+-- zone_review_membership(uuid,boolean,text)
+-- Migration 20261128010107... defines zone_validate_community(),
+-- zone_poll_results(uuid), zone_auto_feed(), zone_community_notify().
+-- Migration 20261128010240... defines zone_count_vote() and replaces
+-- zone_poll_results(uuid) (SECURITY INVOKER version).
+
+-- Trigger names explicitly present in migrations:
+-- releases_touch, plans_touch, mapp_touch, contact_touch, refunds_touch,
+-- zone_vote_validate, zone_review_validate, zone_poll_validate,
+-- zone_comment_validate, zone_like_validate, zone_feed_release,
+-- zone_feed_artist, zone_feed_announcement, zone_feed_product, zone_feed_event,
+-- zone_feed_content, zone_feed_poll, zone_comment_notify, zone_letter_notify,
+-- zone_order_notify, zone_content_touch, zone_polls_touch, zone_letters_touch,
+-- zone_reviews_touch, zone_npc_touch, zone_count_vote.
+-- The assign_ticketing_admin trigger body exists in a migration, but the
+-- trigger attachment/name is not asserted here unless independently visible.
+
+-- The exact SQL bodies are retained in the source migrations; this file is an
+-- inventory only, not a fabricated DROP/CREATE script. Read the six migration
+-- files in chronological order before restoring routines. Live definitions may
+-- have drifted. Do not execute migrations against production as a backup step.
+
+-- SAFE LIVE ROUTINE/TRIGGER INVENTORY (read-only):
+-- SELECT n.nspname, p.proname, pg_get_function_identity_arguments(p.oid) AS args,
+--        pg_get_functiondef(p.oid) AS definition
+-- FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+-- WHERE n.nspname IN ('public','storage') ORDER BY n.nspname,p.proname;
+-- SELECT n.nspname, c.relname AS table_name, t.tgname,
+--        pg_get_triggerdef(t.oid) AS definition
+-- FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid
+-- JOIN pg_namespace n ON n.oid=c.relnamespace
+-- WHERE NOT t.tgisinternal AND n.nspname IN ('public','storage')
+-- ORDER BY n.nspname,c.relname,t.tgname;

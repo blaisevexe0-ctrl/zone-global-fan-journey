@@ -1,0 +1,50 @@
+-- Repository-derived index/constraint evidence, NOT a live catalog export.
+-- Never interpret this list as exhaustive for the deployed project.
+
+-- Explicit indexes in repository migrations:
+-- likes_unique UNIQUE on public.likes(post_id,user_id)
+-- zone_post_source UNIQUE on public.posts(source_kind,source_id) WHERE source_kind IS NOT NULL
+-- zone_posts_feed on posts(status,created_at DESC)
+-- zone_comments_post on comments(post_id,created_at)
+-- zone_likes_post on likes(post_id)
+-- zone_content_schedule on community_content(kind,event_at)
+-- zone_notifications_user on notifications(user_id,is_read,created_at DESC)
+-- zone_letters_user on fan_letters(user_id,created_at DESC)
+-- zone_npc_post on npc_activity(post_id,created_at DESC)
+-- products_artist_idx on products(artist_id)
+-- zone_follow_artist on artist_follows(artist_id)
+-- zone_wishlist_product on product_wishlist(product_id)
+-- zone_content_artist on community_content(artist_id)
+-- zone_poll_artist on community_polls(artist_id)
+-- zone_letter_artist on fan_letters(artist_id)
+-- zone_review_product on product_reviews(product_id)
+-- zone_vote_poll on poll_votes(poll_id)
+-- zone_npc_actor on npc_activity(npc_id)
+
+-- Primary/unique/foreign-key constraints explicitly declared in migration DDL
+-- include releases.id PK; membership_plans.id PK and name UNIQUE;
+-- membership_applications.id PK and plan_id -> membership_plans(id);
+-- contact_messages.id PK; content_reports.id PK; refund_requests.id PK;
+-- saved_events PK(user_id,event_id), event_id -> tour_events(id) ON DELETE CASCADE;
+-- activity_logs.id PK; site_settings.key PK; artist_follows PK(user_id,artist_id),
+-- artist_id -> artists(id); product_wishlist PK(user_id,product_id),
+-- product_id -> products(id); product_reviews.id PK/product_id -> products(id);
+-- fan_letters.id PK/artist_id -> artists(id); community_content.id PK and
+-- artist_id -> artists(id); community_polls.id PK and artist_id -> artists(id);
+-- poll_votes PK/unique and poll_id -> community_polls(id); npc_accounts.id PK;
+-- npc_activity.id PK and npc_id -> npc_accounts(id), post_id -> posts(id);
+-- poll_totals PK(poll_id,option_index), poll_id -> community_polls(id).
+-- Other pre-existing constraints are not inferred from application types.
+
+-- SAFE LIVE INDEX / CONSTRAINT INVENTORY (read-only):
+-- SELECT n.nspname, t.relname, i.relname AS index_name,
+--        pg_get_indexdef(i.oid) AS index_definition
+-- FROM pg_index x JOIN pg_class t ON t.oid=x.indrelid
+-- JOIN pg_class i ON i.oid=x.indexrelid
+-- JOIN pg_namespace n ON n.oid=t.relnamespace
+-- WHERE n.nspname IN ('public','storage') ORDER BY n.nspname,t.relname,i.relname;
+-- SELECT n.nspname, c.relname, con.conname, con.contype,
+--        pg_get_constraintdef(con.oid) AS definition
+-- FROM pg_constraint con JOIN pg_class c ON c.oid=con.conrelid
+-- JOIN pg_namespace n ON n.oid=c.relnamespace
+-- WHERE n.nspname IN ('public','storage') ORDER BY n.nspname,c.relname,con.conname;
