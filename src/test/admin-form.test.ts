@@ -8,6 +8,7 @@ const fields = [
   { key: "active", label: "Active", type: "boolean" as const },
   { key: "metadata", label: "Metadata", type: "json" as const },
   { key: "sort_order", label: "Order", type: "number" as const },
+  { key: "release_date", label: "Release date", type: "date" as const },
 ];
 
 describe("Admin form serialization", () => {
@@ -18,7 +19,7 @@ describe("Admin form serialization", () => {
   });
 
   it("omits blank optional values on inserts so database defaults remain effective", () => {
-    expect(serializeAdminFields(fields, { title: " Update ", status: "", published_at: "", active: "false", metadata: "{}", sort_order: "" }, { omitEmpty: true })).toEqual({
+    expect(serializeAdminFields(fields, { title: " Update ", status: "", published_at: "", active: "false", metadata: "{}", sort_order: "", release_date: "" }, { omitEmpty: true })).toEqual({
       title: "Update", active: false, metadata: {},
     });
   });
@@ -27,6 +28,10 @@ describe("Admin form serialization", () => {
     expect(() => serializeAdminFields(fields, { title: "", metadata: "{}" })).toThrow("Title is required");
     expect(() => serializeAdminFields(fields, { title: "ok", metadata: "{" })).toThrow("Metadata must contain valid JSON");
     expect(() => serializeAdminFields(fields, { title: "ok", metadata: "{}", sort_order: "Infinity" })).toThrow("valid number");
+  });
+
+  it("converts date-only input without shifting the calendar date", () => {
+    expect(serializeAdminFields(fields, { title: "ok", release_date: "2026-07-14" }).release_date).toBe("2026-07-14");
   });
 
   it("preserves existing homepage settings outside the edited fields", () => {

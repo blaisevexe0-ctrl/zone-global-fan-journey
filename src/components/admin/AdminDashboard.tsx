@@ -12,6 +12,8 @@ import { errMsg, sb } from "@/lib/db";
 import { adminFormValues, mergeHomepagePayload, serializeAdminFields, type AdminField } from "@/lib/admin-form";
 
 type Resource = { table: string; label: string; title: string; fields: AdminField[] };
+type AdminRow = Record<string, unknown>;
+type OverviewCounts = Record<string, number>;
 
 const resources: Resource[] = [
   { table: "Announcement", label: "Announcements", title: "title", fields: [
@@ -76,35 +78,49 @@ const RESOURCE_DEFAULTS: Record<string, Record<string, unknown>> = {
   tour_events: { status: "Draft", payload: {}, seat_data: [] },
 };
 
+const ARCHIVE_PATCHES: Record<string, Record<string, unknown>> = {
+  Announcement: { Status: "Archived" },
+  artists: { Status: "Archived" },
+  releases: { status: "Archived" },
+  products: { published: false, availability: "Unpublished" },
+  tour_events: { status: "Unpublished" },
+};
+
 export function AdminDashboard() {
   const user = useUser();
   const admin = useIsAdmin();
   const queryClient = useQueryClient();
-  const [section, setSection] = useState("Announcement");
-  const [editing, setEditing] = useState<Record<string, unknown> | null>(null);
+  const [section, setSection] = useState("overview");
+  const [editing, setEditing] = useState<AdminRow | null>(null);
   const [creating, setCreating] = useState(false);
   const [values, setValues] = useState<Record<string, string>>({});
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
+  const [archivingId, setArchivingId] = useState<string | null>(null);
   const homeMode = section === "home";
-  const resource = resources.find((item) => item.table === section)!;
-  const fields = homeMode ? HOME_FIELDS : resource.fields;
+  const overviewMode = section === "overview";
+  const resource = resources.find((item) => item.table === section);
+  const fields = homeMode ? HOME_FIELDS : resource?.fields ?? [];
+
   const listQuery = useQuery({
     queryKey: ["admin", section],
-    enabled: !!admin.data && !homeMode,
+    enabled: !!admin.data && !!resource,
     queryFn: async () => {
+      if (!resource) throw new Error("Choose a valid dashboard section.");
       const { data, error } = await sb.from(resource.table).select("*").order("created_at", { ascending: false }).limit(100);
       if (error) throw error;
-      return (data ?? []) as Record<string, unknown>[];
+      return (data ?? []) as AdminRow[];
     },
   });
   const homeQuery = useQuery({
     queryKey: ["admin", "home"],
     enabled: !!admin.data && homeMode,
     queryFn: async () => {
-      const { data, error } = await sb.from("site_settings").select("payload").eq("key", "home").maybeSingle();
+      const { data, error } = await sb.from("site_settings").select("payload,updated_at").eq("key", "home").maybeSingle();
       if (error) throw error;
-      return (data?.payload ?? {}) as Record<string, unknown>;
+      if (!data) return null;
+      const payload = data.payload && typeof data.payload === "object" && !Array.isArray(data.payload) ? data.payload as Record<string, unknown> : {};
+      return { payload, updated_at: data.updated_at as string };
     },
   });
   const rolesQuery = useQuery({
@@ -116,11 +132,23 @@ export function AdminDashboard() {
       return (data ?? []).map((row: { role: string }) => row.role);
     },
   });
+  const overviewQuery = useQuery({
+    queryKey: ["admin", "overview"],
+    enabled: !!admin.data && overviewMode,
+    queryFn: async () => {
+      const counts = await Promise.all(resources.map(async ({ table, label }) => {
+        const { count, error } = await sb.from(table).select("*", { count: "exact", head: true });
+        if (error) throw error;
+        return [label, count ?? 0] as const;
+      }));
+      return Object.fromEntries(counts) as OverviewCounts;
+    },
+  });
 
   const rows = useMemo(() => (listQuery.data ?? []).filter((row) => {
-    const needle = search.trim().toLowerCase();
-    return !needle || String(row[resource.title] ?? row["name"] ?? "").toLowerCase().includes(needle);
-  }), [listQuery.data, resource.title, search]);
+    const needle = search.trim().toLocaleLowerCase();
+    return !needle || String(row[resource?.title ?? ""] ?? row["name"] ?? "").toLocaleLowerCase().includes(needle);
+  }), [listQuery.data, resource?.title, search]);
 
   function chooseSection(value: string) {
     setSection(value);
@@ -130,11 +158,12 @@ export function AdminDashboard() {
     setSearch("");
   }
   function startCreate() {
+    if (!resource) return;
     setEditing(null);
     setCreating(true);
     setValues(adminFormValues(fields, {}, RESOURCE_DEFAULTS[section]));
   }
-  function startEdit(row: Record<string, unknown>) {
+  function startEdit(row: AdminRow) {
     setEditing(row);
     setCreating(false);
     setValues(adminFormValues(fields, row));
@@ -144,33 +173,60 @@ export function AdminDashboard() {
     setCreating(false);
     setValues({});
   }
+
+  async function archiveRecord(row: AdminRow) {
+    if (!resource) return;
+    const patch = ARCHIVE_PATCHES[resource.table];
+    if (!patch) return;
+    const label = String(row[resource.title] ?? row["name"] ?? "this record");
+    if (!window.confirm(`Archive or unpublish “${label}”? The record will remain in the database.`)) return;
+    setArchivingId(String(row["id"]));
+    try {
+      const { data, error } = await sb.from(resource.table).update(patch).eq("id", row["id"]).select("id").maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error("No record was changed. It may have changed or your database permissions may have denied the update.");
+      await queryClient.invalidateQueries({ queryKey: ["admin", section] });
+      await queryClient.invalidateQueries();
+      toast.success("Record archived or unpublished.");
+    } catch (error) {
+      toast.error(errMsg(error));
+    } finally {
+      setArchivingId(null);
+    }
+  }
+
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
     try {
       const payload = serializeAdminFields(fields, values, { omitEmpty: creating });
       if (homeMode) {
-        const existing = (homeQuery.data ?? {}) as Record<string, unknown>;
-        const mergedPayload = mergeHomepagePayload(existing, payload);
-        const { data, error } = await sb.from("site_settings").update({ payload: mergedPayload }).eq("key", "home").select("key").maybeSingle();
+        const current = homeQuery.data;
+        if (!current) throw new Error("Homepage settings are unavailable. Reload the page before editing.");
+        const mergedPayload = mergeHomepagePayload(current.payload, payload);
+        let update = sb.from("site_settings").update({ payload: mergedPayload }).eq("key", "home");
+        if (current.updated_at) update = update.eq("updated_at", current.updated_at);
+        const { data, error } = await update.select("key").maybeSingle();
         if (error) throw error;
-        if (!data) throw new Error("Homepage settings were not found; no record was created or replaced.");
+        if (!data) throw new Error("Homepage settings changed since you opened the editor. Reload the section and reapply your changes to avoid overwriting newer content.");
         await queryClient.invalidateQueries({ queryKey: ["site", "home"] });
         await queryClient.invalidateQueries({ queryKey: ["admin", "home"] });
-      } else if (editing) {
+      } else if (editing && resource) {
         const { data, error } = await sb.from(resource.table).update(payload).eq("id", editing["id"]).select("id").maybeSingle();
         if (error) throw error;
         if (!data) throw new Error("No record was updated. It may have changed or your database permissions may have denied the update.");
         await queryClient.invalidateQueries({ queryKey: ["admin", section] });
         await queryClient.invalidateQueries();
-      } else {
-        if (!creating || !["Announcement", "artists", "releases", "products", "tour_events"].includes(resource.table)) throw new Error("Creating this record type is not enabled.");
+      } else if (creating && resource) {
+        if (!["Announcement", "artists", "releases", "products", "tour_events"].includes(resource.table)) throw new Error("Creating this record type is not enabled.");
         if (resource.table === "Announcement" && payload["Status"] === "Published" && !payload["published_at"]) payload["published_at"] = new Date().toISOString();
         const { data, error } = await sb.from(resource.table).insert(payload).select("id").single();
         if (error) throw error;
         if (!data) throw new Error("The database did not confirm that a record was created.");
         await queryClient.invalidateQueries({ queryKey: ["admin", section] });
         await queryClient.invalidateQueries();
+      } else {
+        throw new Error("Select a record to edit or start creating one.");
       }
       toast.success(homeMode ? "Homepage content saved." : editing ? "Changes saved." : "Record created.");
       cancelEdit();
@@ -192,21 +248,31 @@ export function AdminDashboard() {
     <Container>
       {rolesQuery.isError && <p role="status" className="mb-4 text-sm text-muted-foreground">Could not load the role label; admin access was confirmed by the existing authorization check.</p>}
       <div className="mb-6 flex flex-wrap gap-2" role="tablist" aria-label="Admin sections">
+        <Button type="button" size="sm" variant={overviewMode ? "default" : "outline"} role="tab" aria-selected={overviewMode} onClick={() => chooseSection("overview")}>Overview</Button>
         {resources.map((item) => <Button key={item.table} type="button" size="sm" variant={section === item.table ? "default" : "outline"} role="tab" aria-selected={section === item.table} onClick={() => chooseSection(item.table)}>{item.label}</Button>)}
         <Button type="button" size="sm" variant={homeMode ? "default" : "outline"} role="tab" aria-selected={homeMode} onClick={() => chooseSection("home")}>Homepage</Button>
       </div>
 
-      {homeMode ? <>
-        <div className="mb-5"><h2 className="text-xl font-bold uppercase">Homepage content</h2><p className="mt-1 text-sm text-muted-foreground">Updates the existing home settings record and keeps other settings keys in its payload intact.</p></div>
-        {homeQuery.isLoading ? <Loading /> : homeQuery.isError ? <Empty title="Could not load homepage settings" body={errMsg(homeQuery.error)} /> : !editing ? <Button type="button" onClick={() => startEdit({ key: "home", ...(homeQuery.data ?? {}) })}>Edit homepage content</Button> : null}
-      </> : <>
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-xl font-bold uppercase">{resource.label}</h2><p className="mt-1 text-sm text-muted-foreground">Showing up to 100 existing records. Unpublish or archive content instead of deleting it.</p></div>{!editing && !creating && <Button type="button" onClick={startCreate}>Create {resource.label.toLowerCase().replace(/s$/, "")}</Button>}</div>
-        {!editing && !creating && <Input aria-label={`Search ${resource.label}`} placeholder={`Search ${resource.label.toLowerCase()}`} value={search} onChange={(event) => setSearch(event.target.value)} className="mb-5 max-w-sm" />}
-        {listQuery.isLoading ? <Loading /> : listQuery.isError ? <Empty title="Could not load records" body={errMsg(listQuery.error)} /> : rows.length === 0 && !editing && !creating ? <Empty title={search ? "No matching records" : "No records yet"} body={search ? "Try a different search." : "Create a record to get started."} /> : !editing && !creating && <div className="overflow-x-auto rounded-lg border border-border"><table className="w-full text-left text-sm"><thead className="bg-card text-xs uppercase tracking-wider text-muted-foreground"><tr><th className="p-3">Record</th><th className="p-3">Status</th><th className="p-3">Updated</th><th className="p-3">Action</th></tr></thead><tbody>{rows.map((row) => <tr key={String(row["id"])} className="border-t border-border"><td className="max-w-xs truncate p-3 font-medium">{String(row[resource.title] ?? row["name"] ?? row["id"] ?? "Untitled")}</td><td className="p-3 text-muted-foreground">{String(row["Status"] ?? row["status"] ?? (row["published"] === true ? "Published" : "—"))}</td><td className="p-3 text-muted-foreground">{String(row["updated_at"] ?? row["created_at"] ?? "—")}</td><td className="p-3"><Button type="button" size="sm" variant="outline" onClick={() => startEdit(row)}>Edit</Button></td></tr>)}</tbody></table></div>}
+      {overviewMode && <>
+        <div className="mb-5"><h2 className="text-xl font-bold uppercase">Content overview</h2><p className="mt-1 text-sm text-muted-foreground">Counts use the current authenticated session and remain subject to Supabase row-level security.</p></div>
+        {overviewQuery.isLoading ? <Loading /> : overviewQuery.isError ? <Empty title="Could not load overview" body={errMsg(overviewQuery.error)} /> : <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{resources.map((item) => <button key={item.table} type="button" onClick={() => chooseSection(item.table)} className="rounded-lg border border-border bg-card p-5 text-left hover:border-primary/50"><p className="text-xs uppercase tracking-widest text-muted-foreground">{item.label}</p><p className="mt-2 text-3xl font-bold">{overviewQuery.data?.[item.label] ?? 0}</p><p className="mt-1 text-xs text-muted-foreground">records · open management</p></button>)}</div>}
       </>}
 
+      {homeMode ? <>
+        <div className="mb-5"><h2 className="text-xl font-bold uppercase">Homepage content</h2><p className="mt-1 text-sm text-muted-foreground">Updates the existing home settings record and keeps other settings keys in its payload intact.</p></div>
+        {homeQuery.isLoading ? <Loading /> : homeQuery.isError ? <Empty title="Could not load homepage settings" body={errMsg(homeQuery.error)} /> : !editing ? <Button type="button" onClick={() => startEdit({ key: "home", ...(homeQuery.data?.payload ?? {}) })}>Edit homepage content</Button> : null}
+      </> : !overviewMode && resource ? <>
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-xl font-bold uppercase">{resource.label}</h2><p className="mt-1 text-sm text-muted-foreground">Showing up to 100 existing records. Unpublish or archive content instead of deleting it.</p></div>{!editing && !creating && <Button type="button" onClick={startCreate}>Create {resource.label.toLowerCase().replace(/s$/, "")}</Button>}</div>
+        {!editing && !creating && <Input aria-label={`Search ${resource.label}`} placeholder={`Search ${resource.label.toLowerCase()}`} value={search} onChange={(event) => setSearch(event.target.value)} className="mb-5 max-w-sm" />}
+        {listQuery.isLoading ? <Loading /> : listQuery.isError ? <Empty title="Could not load records" body={errMsg(listQuery.error)} /> : rows.length === 0 && !editing && !creating ? <Empty title={search ? "No matching records" : "No records yet"} body={search ? "Try a different search." : "Create a record to get started."} /> : !editing && !creating && <div className="overflow-x-auto rounded-lg border border-border"><table className="w-full text-left text-sm"><thead className="bg-card text-xs uppercase tracking-wider text-muted-foreground"><tr><th className="p-3">Record</th><th className="p-3">Status</th><th className="p-3">Updated</th><th className="p-3">Actions</th></tr></thead><tbody>{rows.map((row) => {
+          const rowId = String(row["id"]);
+          const isArchived = row["Status"] === "Archived" || row["status"] === "Archived" || row["status"] === "Unpublished" || row["published"] === false || row["availability"] === "Unpublished";
+          return <tr key={rowId} className="border-t border-border"><td className="max-w-xs truncate p-3 font-medium">{String(row[resource.title] ?? row["name"] ?? rowId ?? "Untitled")}</td><td className="p-3 text-muted-foreground">{String(row["Status"] ?? row["status"] ?? (row["published"] === true ? "Published" : "—"))}</td><td className="p-3 text-muted-foreground">{String(row["updated_at"] ?? row["created_at"] ?? "—")}</td><td className="p-3"><div className="flex gap-2"><Button type="button" size="sm" variant="outline" onClick={() => startEdit(row)}>Edit</Button>{!isArchived && <Button type="button" size="sm" variant="outline" disabled={archivingId === rowId} onClick={() => void archiveRecord(row)}>{archivingId === rowId ? "Updating…" : "Archive"}</Button>}</div></td></tr>;
+        })}</tbody></table></div>}
+      </> : null}
+
       {(editing || creating) && <form onSubmit={save} className="mt-6 max-w-3xl space-y-4 rounded-lg border border-border bg-card p-5">
-        <div><h3 className="font-display font-bold uppercase">{homeMode ? "Edit homepage" : editing ? `Edit ${String(editing[resource.title] ?? "record")}` : `Create ${resource.label.toLowerCase().replace(/s$/, "")}`}</h3><p className="mt-1 text-xs text-muted-foreground">Changes use the signed-in Supabase session and remain subject to row-level security.</p></div>
+        <div><h3 className="font-display font-bold uppercase">{homeMode ? "Edit homepage" : editing ? `Edit ${String(editing[resource?.title ?? ""] ?? "record")}` : `Create ${resource?.label.toLowerCase().replace(/s$/, "") ?? "record"}`}</h3><p className="mt-1 text-xs text-muted-foreground">Changes use the signed-in Supabase session and remain subject to row-level security.</p></div>
         {fields.map((field) => <div key={field.key} className="space-y-2"><Label htmlFor={`admin-${field.key}`}>{field.label}{field.required ? " *" : ""}</Label>
           {field.type === "textarea" || field.type === "json" ? <Textarea id={`admin-${field.key}`} required={field.required} rows={field.type === "json" ? 6 : 4} value={values[field.key] ?? ""} onChange={(event) => setValues((old) => ({ ...old, [field.key]: event.target.value }))} /> : field.type === "select" ? <select id={`admin-${field.key}`} required={field.required} value={values[field.key] ?? ""} onChange={(event) => setValues((old) => ({ ...old, [field.key]: event.target.value }))} className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"><option value="">Choose…</option>{field.options?.map((option) => <option key={option} value={option}>{option}</option>)}</select> : field.type === "boolean" ? <select id={`admin-${field.key}`} value={values[field.key] ?? "false"} onChange={(event) => setValues((old) => ({ ...old, [field.key]: event.target.value }))} className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"><option value="true">Yes</option><option value="false">No</option></select> : <Input id={`admin-${field.key}`} required={field.required} type={field.type === "number" ? "number" : field.type === "date" ? "date" : field.type === "datetime-local" ? "datetime-local" : "text"} step={field.type === "number" ? "any" : undefined} value={values[field.key] ?? ""} onChange={(event) => setValues((old) => ({ ...old, [field.key]: event.target.value }))} />}
         </div>)}
