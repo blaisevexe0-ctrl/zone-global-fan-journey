@@ -1,0 +1,55 @@
+{
+  "package_status": "not_ready_to_apply",
+  "target": {
+    "name": "zone-global-fan-journey",
+    "project_ref": "qooxiaargollmqtibfck",
+    "url": "https://qooxiaargollmqtibfck.supabase.co"
+  },
+  "source": "supabase/migrations/",
+  "source_schema_verified": false,
+  "target_state_inspected": false,
+  "sql_executed": false,
+  "live_data_migrated": false,
+  "ordered_existing_migrations": [
+    {
+      "order": 1,
+      "file": "20261127075606_619d8d6d-8894-4142-ba89-d10e35441250.sql",
+      "sha256": ""
+    },
+    {
+      "order": 2,
+      "file": "20261127075651_92ffadcf-f2d9-413e-8e1b-4b254a37860e.sql",
+      "sha256": ""
+    },
+    {
+      "order": 3,
+      "file": "20261127075834_900d93d1-7737-43d7-add4-59911a290b13.sql",
+      "sha256": ""
+    },
+    {
+      "order": 4,
+      "file": "20261128010107_765f1a26-ef55-4f05-a248-d9749a8defc9.sql",
+      "sha256": ""
+    },
+    {
+      "order": 5,
+      "file": "20261128010240_adce8ebc-2a5f-46ec-b82d-1a8591104907.sql",
+      "sha256": ""
+    },
+    {
+      "order": 6,
+      "file": "20261128011426_bdeb630b-984e-4212-8f96-87550c5c1fb0.sql",
+      "sha256": ""
+    }
+  ],
+  "additional_manual_review_only": [
+    "docs/supabase-super-admin-trigger.sql"
+  ],
+  "blockers": [
+    "No complete schema-only export of the original project is available in the repository.",
+    "The target project's current schema and migration history have not been inspected.",
+    "The existing migrations depend on pre-existing tables, functions, and Supabase objects and are not a self-contained baseline.",
+    "No owner-approved live-data export/import plan is present."
+  ],
+  "next_step": "Obtain owner-authorized schema-only exports for the source and target, reconcile the migration baseline and conflicts, then prepare SQL for review before any approved test or target apply."
+}
