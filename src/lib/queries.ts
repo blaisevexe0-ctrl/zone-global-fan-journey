@@ -25,7 +25,12 @@ export const eventQuery = (id: string) => queryOptions({
 });
 export const announcementsQuery = queryOptions({
   queryKey: ["announcements"],
-  queryFn: () => q(sb.from("Announcement").select("*").eq("Status", "Published").order("published_at", { ascending: false, nullsFirst: false })),
+  queryFn: () => q(
+    sb.from("Announcement").select("*")
+      .eq("Status", "Published")
+      .or(`published_at.is.null,published_at.lte.${new Date().toISOString()}`)
+      .order("published_at", { ascending: false, nullsFirst: false }),
+  ),
 });
 export const releasesQuery = queryOptions({
   queryKey: ["releases"],

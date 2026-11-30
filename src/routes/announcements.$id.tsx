@@ -13,7 +13,16 @@ export const Route = createFileRoute("/announcements/$id")({
 
 function Ann() {
   const { id } = Route.useParams();
-  const { data, isLoading } = useQuery({ queryKey: ["ann", id], queryFn: () => q<Row | null>(sb.from("Announcement").select("*").eq("id", Number(id) || 0).maybeSingle()) });
+  const { data, isLoading } = useQuery({
+    queryKey: ["ann", id],
+    queryFn: () => q<Row | null>(
+      sb.from("Announcement").select("*")
+        .eq("id", Number(id) || 0)
+        .eq("Status", "Published")
+        .or(`published_at.is.null,published_at.lte.${new Date().toISOString()}`)
+        .maybeSingle(),
+    ),
+  });
   if (isLoading) return <Loading />;
   if (!data) return <Container><Empty title="Announcement not found" action={<Link to="/announcements" className="underline">All announcements</Link>} /></Container>;
   return (
