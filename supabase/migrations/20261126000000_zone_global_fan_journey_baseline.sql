@@ -253,7 +253,6 @@ CREATE TABLE public.likes (
   created_at timestamptz
 );
 CREATE UNIQUE INDEX likes_unique ON public.likes(post_id, user_id);
-CREATE UNIQUE INDEX zone_post_source ON public.posts(source_kind, source_id) WHERE source_kind IS NOT NULL;
 CREATE INDEX zone_posts_feed ON public.posts(status, created_at DESC);
 CREATE INDEX zone_comments_post ON public.comments(post_id, created_at);
 CREATE INDEX zone_likes_post ON public.likes(post_id);
@@ -301,5 +300,15 @@ ALTER TABLE public.posts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.comments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.likes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.platform_config ENABLE ROW LEVEL SECURITY;
+
+-- Anonymous/authenticated announcement reads are limited to published and already-live rows.
+-- The original query applies the same publication-time condition; include it in RLS as well.
+CREATE POLICY announcement_published_read
+ON public."Announcement"
+FOR SELECT TO anon, authenticated
+USING (
+  "Status" = 'Published'
+  AND (published_at IS NULL OR published_at <= now())
+);
 
 COMMIT;
