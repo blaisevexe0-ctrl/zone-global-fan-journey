@@ -22,9 +22,11 @@ const resources: Resource[] = [
   ] },
   { table: "artists", label: "Artists & members", title: "stage_name", fields: [
     { key: "name", label: "Full name", required: true }, { key: "stage_name", label: "Stage name" },
-    { key: "position", label: "Position" }, { key: "birthday", label: "Birthday" },
+    { key: "position", label: "Position" }, { key: "birthday", label: "Birthday" }, { key: "debut_date", label: "Debut date", type: "date" },
+    { key: "kind", label: "Artist type", type: "select", options: ["member", "group", "artist"] },
     { key: "description", label: "Biography", type: "textarea" }, { key: "profile_image", label: "Profile image URL" },
     { key: "cover_image", label: "Cover image URL" }, { key: "slug", label: "Profile URL slug" },
+    { key: "socials", label: "Social links (JSON)", type: "json" }, { key: "gallery", label: "Gallery URLs (JSON)", type: "json" },
     { key: "sort_order", label: "Display order", type: "number" },
     { key: "Status", label: "Status", type: "select", options: ["Draft", "Published", "Archived"] },
   ] },
@@ -43,11 +45,15 @@ const resources: Resource[] = [
     { key: "stock", label: "Stock quantity", type: "number" }, { key: "availability", label: "Availability", type: "select", options: ["Available", "Coming Soon", "Pre-order", "Sold Out", "Unpublished"] },
     { key: "published", label: "Published", type: "boolean" }, { key: "variants", label: "Variants (JSON)", type: "json" },
     { key: "gallery", label: "Gallery URLs (JSON)", type: "json" }, { key: "artist_id", label: "Artist ID", type: "number" },
+    { key: "release_date", label: "Release date", type: "date" }, { key: "preorder_start", label: "Pre-order opens", type: "datetime-local" },
+    { key: "preorder_end", label: "Pre-order closes", type: "datetime-local" },
   ] },
   { table: "tour_events", label: "Events", title: "event_name", fields: [
     { key: "event_name", label: "Event name", required: true }, { key: "country", label: "Country", required: true },
     { key: "city", label: "City", required: true }, { key: "venue", label: "Venue", required: true },
     { key: "event_date", label: "Event date and time", type: "datetime-local", required: true }, { key: "slug", label: "URL slug" },
+    { key: "general_sale_start", label: "General sale starts", type: "datetime-local" }, { key: "presale_start", label: "Presale starts", type: "datetime-local" },
+    { key: "sale_end", label: "Sale ends", type: "datetime-local" }, { key: "seat_data", label: "Seat data (JSON)", type: "json" },
     { key: "status", label: "Status", type: "select", options: ["Draft", "Upcoming", "General Sale Open", "Presale Open", "Sales Paused", "Sales Closed", "Completed", "Cancelled", "Unpublished"] },
     { key: "payload", label: "Event settings (JSON)", type: "json" },
   ] },
@@ -64,10 +70,10 @@ const HOME_FIELDS: AdminField[] = [
 
 const RESOURCE_DEFAULTS: Record<string, Record<string, unknown>> = {
   Announcement: { Status: "Draft", category: "Notice" },
-  artists: { Status: "Draft", kind: "member", sort_order: 0 },
+  artists: { Status: "Draft", kind: "member", sort_order: 0, socials: {}, gallery: [] },
   releases: { status: "Draft", release_type: "Single", tracklist: [], streaming_links: {} },
   products: { published: false, currency: "PHP", availability: "Available", variants: [], gallery: [] },
-  tour_events: { status: "Draft", payload: {} },
+  tour_events: { status: "Draft", payload: {}, seat_data: [] },
 };
 
 export function AdminDashboard() {
@@ -99,6 +105,15 @@ export function AdminDashboard() {
       const { data, error } = await sb.from("site_settings").select("payload").eq("key", "home").maybeSingle();
       if (error) throw error;
       return (data?.payload ?? {}) as Record<string, unknown>;
+    },
+  });
+  const rolesQuery = useQuery({
+    queryKey: ["admin", "roles", user.data?.id],
+    enabled: !!admin.data && !!user.data?.id,
+    queryFn: async () => {
+      const { data, error } = await sb.from("user_roles").select("role").eq("user_id", user.data!.id);
+      if (error) throw error;
+      return (data ?? []).map((row: { role: string }) => row.role);
     },
   });
 
@@ -143,15 +158,17 @@ export function AdminDashboard() {
         await queryClient.invalidateQueries({ queryKey: ["site", "home"] });
         await queryClient.invalidateQueries({ queryKey: ["admin", "home"] });
       } else if (editing) {
-        const { error } = await sb.from(resource.table).update(payload).eq("id", editing["id"]);
+        const { data, error } = await sb.from(resource.table).update(payload).eq("id", editing["id"]).select("id").maybeSingle();
         if (error) throw error;
+        if (!data) throw new Error("No record was updated. It may have changed or your database permissions may have denied the update.");
         await queryClient.invalidateQueries({ queryKey: ["admin", section] });
         await queryClient.invalidateQueries();
       } else {
         if (!creating || !["Announcement", "artists", "releases", "products", "tour_events"].includes(resource.table)) throw new Error("Creating this record type is not enabled.");
         if (resource.table === "Announcement" && payload["Status"] === "Published" && !payload["published_at"]) payload["published_at"] = new Date().toISOString();
-        const { error } = await sb.from(resource.table).insert(payload);
+        const { data, error } = await sb.from(resource.table).insert(payload).select("id").single();
         if (error) throw error;
+        if (!data) throw new Error("The database did not confirm that a record was created.");
         await queryClient.invalidateQueries({ queryKey: ["admin", section] });
         await queryClient.invalidateQueries();
       }
@@ -169,9 +186,11 @@ export function AdminDashboard() {
   if (admin.isError) return <><PageHeader eyebrow="CM ENTERTAINMENT" title="Admin dashboard" /><Container><Empty title="Could not verify administrator access" body={errMsg(admin.error)} /></Container></>;
   if (!admin.data) return <><PageHeader eyebrow="CM ENTERTAINMENT" title="Admin dashboard" /><Container><Empty title="Administrator access required" body="This account does not have an administrator role." /></Container></>;
 
+  const adminRole = rolesQuery.data?.includes("super_admin") ? "Super Admin" : rolesQuery.data?.includes("admin") ? "Admin" : "Administrator";
   return <>
-    <PageHeader eyebrow="CM ENTERTAINMENT" title="Admin dashboard" subtitle="Manage site content. Every database operation remains subject to your signed-in account's Supabase row-level security policies." />
+    <PageHeader eyebrow="CM ENTERTAINMENT" title="Admin dashboard" subtitle={`Signed-in role: ${adminRole}. Database row-level security remains the authority for each operation.`} />
     <Container>
+      {rolesQuery.isError && <p role="status" className="mb-4 text-sm text-muted-foreground">Could not load the role label; admin access was confirmed by the existing authorization check.</p>}
       <div className="mb-6 flex flex-wrap gap-2" role="tablist" aria-label="Admin sections">
         {resources.map((item) => <Button key={item.table} type="button" size="sm" variant={section === item.table ? "default" : "outline"} role="tab" aria-selected={section === item.table} onClick={() => chooseSection(item.table)}>{item.label}</Button>)}
         <Button type="button" size="sm" variant={homeMode ? "default" : "outline"} role="tab" aria-selected={homeMode} onClick={() => chooseSection("home")}>Homepage</Button>
