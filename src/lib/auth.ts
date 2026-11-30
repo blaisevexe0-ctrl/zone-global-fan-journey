@@ -7,7 +7,8 @@ export function useUser() {
   return useQuery({
     queryKey: ["me"],
     queryFn: async () => {
-      const { data } = await supabase.auth.getUser();
+      const { data, error } = await supabase.auth.getUser();
+      if (error) throw error;
       return data.user ?? null;
     },
     staleTime: 60_000,
@@ -15,13 +16,14 @@ export function useUser() {
 }
 
 export function useIsAdmin() {
-  const u = useUser();
+  const user = useUser();
   return useQuery({
-    queryKey: ["isAdmin", u.data?.id],
-    enabled: !!u.data,
+    queryKey: ["isAdmin", user.data?.id],
+    enabled: !!user.data,
     queryFn: async () => {
-      const { data } = await sb.rpc("is_admin");
-      return Boolean(data);
+      const { data, error } = await sb.rpc("is_admin");
+      if (error) throw error;
+      return data === true;
     },
   });
 }
