@@ -2,57 +2,85 @@
 
 ## Scope and status
 
-This package was prepared on branch `database-backup-preparation` from the six repository migrations and generated Supabase client type declarations. It is **repository-derived preparation, not a live database backup**. No live Supabase database was queried, no SQL was executed, no data or storage object was exported, and no production setting was changed. Do not represent these files as a complete backup or use them alone for disaster recovery.
+This package is **repository-derived preparation, not a live Supabase backup**. It was prepared from repository migrations and generated client types, which may be stale or diverge from production. No live Supabase database was queried, no SQL was executed, no data or Storage object was exported, and no production setting was changed. Do not represent these files as a complete backup or use them alone for disaster recovery.
 
-The repository identifies Supabase project `hrvgebrtwfuhshdrlalf`. Do not add credentials to this repository. The files distinguish migration evidence from unverified live state. Migrations can be stale or may not match the deployed project.
+The repository identifies project reference `hrvgebrtwfuhshdrlalf`. Confirm the project in Dashboard before any authorized backup operation. Do not commit credentials, connection strings, customer data, Auth credentials, or private Storage content.
 
-## Files
+## Package contents
 
-- `01_schema_backup.sql` — relation inventory and schema evidence; not a full executable schema dump.
-- `02_rls_policies_backup.sql` — migration-evidenced policies plus read-only catalog query.
-- `03_functions_triggers_backup.sql` — routine/trigger inventory plus read-only catalog queries.
-- `04_indexes_constraints_backup.sql` — migration-evidenced indexes/constraints plus read-only catalog queries.
-- `05_data_backup.sql` — no fabricated rows; safe export guidance.
-- `06_storage_backup.sql` — policy evidence and storage export/restore guidance; no object bytes.
+- `01_schema_backup.sql` — repository relation/schema evidence; not an executable or live schema dump.
+- `02_rls_policies_backup.sql` — migration-evidenced policy notes and commented read-only catalog query; not a live policy export.
+- `03_functions_triggers_backup.sql` — migration-evidenced routine/trigger inventory; not complete executable definitions.
+- `04_indexes_constraints_backup.sql` — migration-evidenced indexes/constraints; not a complete live inventory.
+- `05_data_backup.sql` — explicitly no data exported; no fabricated `INSERT` statements.
+- `06_storage_backup.sql` — migration policy evidence and Storage guidance; no bucket/object export.
+- `LIVE_BACKUP_CHECKLIST.md` — authorization, compatibility, export, and verification checklist.
+- `backup-preflight.sh` — local tool version/help check only; it does not connect, execute SQL, or export.
 
-## Before taking a live backup
+The SQL inventories are documentation/comment material, not restore input. The six migrations remain in `supabase/migrations/`; their presence does not establish production state.
 
-1. Have the Supabase project owner/authorized administrator confirm the project and maintenance window. Use the official Dashboard backup/PITR facilities available for the plan, and retain an independent protected export.
-2. Install/use the current Supabase CLI and authenticate locally through official procedures. Do not expose access tokens, database passwords, API keys, service-role keys, or connection strings in command output, source files, commits, tickets, or shell history.
-3. Record UTC timestamp, project reference, CLI version, export method, and schema/table counts in a private backup manifest outside this repository.
-4. Obtain an authorized schema-only dump (`supabase db dump --linked --schema public --file live_schema.sql`, subject to current CLI syntax). Include required extensions and Supabase-managed schemas only as directed by official Supabase guidance. Check the command against the installed CLI help before use.
-5. Obtain data-only export to a protected local path (e.g. `supabase db dump --linked --data-only --schema public --file live_data.sql`, verify current CLI syntax and exclusions). Review sensitive columns; do not commit raw customer data. Database-only exports may not include Auth credentials/configuration, storage object bytes, Edge Function secrets, or external provider state.
-6. In Dashboard, record Storage bucket configuration/policies and download each required bucket's objects through official Dashboard/Storage procedures. Keep private files private.
-7. Use official Supabase backup/export procedures for Auth users, Auth provider configuration, and project-level resources. Do not assume browser queries can export `auth.users` or credentials.
+## Authorization and before-you-start
 
-## Restore order (restore only into an approved new/recovery project)
+A project owner/authorized administrator must confirm project identity, approve backup scope and retention, provide authorized Dashboard access, and authorize the operator to use a protected database connection credential where a CLI dump is approved. The operator must keep credentials local and out of Git/chat/logs/history. Owner/administrator access is also required for Dashboard backup/PITR, Auth configuration, project settings, and Storage inventory/export. Database credentials alone do not authorize copying/disclosing those resources.
 
-1. **Prepare destination:** confirm the target project, region, PostgreSQL/Supabase versions, extensions, and a rollback plan. Do not restore into production without explicit change approval and a tested recovery plan.
-2. **Restore schema:** apply the verified live schema dump to the destination using the documented Supabase/PostgreSQL restore procedure. If instead recreating from repository migrations, apply the six existing migrations in chronological filename order and only on a clean compatible destination; they are not guaranteed to reproduce production. Do not overwrite or rewrite existing migrations.
-3. **Restore routines and triggers:** verify function definitions, ownership/security attributes, grants, trigger definitions, and dependencies from the live dump. Confirm `search_path` and `SECURITY DEFINER` routines carefully. Do not grant broad access or disable RLS to work around restore errors.
-4. **Restore indexes/constraints:** restore/verify primary and foreign keys, unique/check constraints, indexes, sequences/identity state, and extensions. The live schema dump normally includes these; compare catalog counts and definitions.
-5. **Restore RLS and grants:** restore row-level-security flags, policies, role grants, and storage policies from the verified live dump. Test anon/authenticated/admin behavior using non-production test identities. Never leave RLS disabled.
-6. **Restore application data:** restore the protected data export after schema exists, respecting foreign-key ordering and sequence state. Restore Auth users only via the official authorized procedure; do not insert password/token material from this package. Verify counts and representative relationships.
-7. **Restore Storage:** recreate bucket configuration/policies, then upload files preserving bucket/path and metadata. Compare object counts and checksums. Do not turn private buckets public.
-8. **Restore external resources separately:** Edge Functions, secrets, Auth provider configuration, webhooks, payment-provider settings, scheduled jobs and other project configuration must be handled through official Dashboard/CLI procedures; none is included in these files.
+Read `LIVE_BACKUP_CHECKLIST.md` completely. If owner approval, secure storage, or compatible tool versions are unavailable, stop without connecting.
 
-## Verification checklist
+## CLI/version compatibility — currently not verified
 
-- Compare schema/table/column/type inventories against the source project's live catalog and the generated `types.ts` (which can be stale).
-- Compare table row counts before/after, accounting for intentionally excluded or changing records.
-- Verify all FK targets and constraints; test representative joins and referential integrity.
-- Compare RLS-enabled/forced flags, policies, function bodies/security, triggers, grants, and indexes with source export.
-- Test authentication and authorization with safe test accounts; ensure customer rows remain isolated and admin-only actions stay restricted.
-- Compare Storage bucket settings, object counts, paths, and checksums; confirm private access behavior.
-- Run application smoke tests against the recovery environment and document exceptions before considering restoration successful.
+`package.json` does not pin Supabase CLI, Docker, or PostgreSQL client versions, and `supabase/config.toml` identifies only the project ref. The deployed PostgreSQL major version was not inspected. Therefore this repository does **not** certify any live dump/restore command syntax or toolchain compatibility.
 
-## Known limitations and unavailable items
+Run `./database-backup/backup-preflight.sh` locally to inspect installed CLI/Docker/psql versions and installed CLI help. This script is preflight only. Compare the output with the source project's PostgreSQL version in Dashboard and the current official Supabase CLI backup/restore documentation: <https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore>. Follow the command options and prerequisites documented for the confirmed toolchain at execution time. No production-export command is included until these compatibility details are verified. Do not infer CLI/Postgres compatibility from the repository migrations or frontend dependencies.
 
-- Live database state has not been inspected: actual table list, all columns/types, constraints, indexes, enums, policies, functions, triggers, grants, RLS status, and row counts remain unverified.
-- Migration-derived SQL may not match production; some application relations existed before inspected migrations and their complete DDL is unavailable here.
-- No application data has been exported. Announcements, artists, music releases, products, tours, memberships, tickets, profiles, roles, homepage settings, and other rows require authorized live export.
-- No Auth users/configuration or password-related material has been exported.
-- No Storage objects/bytes, complete bucket configuration, or live policies have been verified.
-- No Edge Functions, secrets, scheduled jobs, external integrations, payment systems, or project settings are included.
+## Owner/authorized operator export sequence
 
-This package makes no claim of completeness. Keep an official Supabase backup/PITR snapshot and verified live exports in protected storage before any repair or migration.
+After compatibility is confirmed and the owner approves, use the official Supabase backup/restore CLI procedure for the supported toolchain. Generate separate protected outputs for role definitions, live schema, and live data when the current documented CLI supports those modes. Use the documented connection method; do not put a raw URI or password in files, shell history, chat, or logs. Store exports outside Git in encrypted, access-controlled storage.
+
+At minimum, capture and verify:
+
+1. PostgreSQL schema, extensions and required dependencies.
+2. Data and sequence/identity state for all intended application tables, with a record of exclusions.
+3. Roles and grants, while respecting the CLI's reserved/Supabase-managed role filtering.
+4. RLS enabled/forced flags, policies, ownership and grants.
+5. Function definitions/security attributes and trigger attachments.
+6. Indexes, primary/foreign/unique/check constraints, types/enums, views and sequences.
+7. Auth provider/project configuration through owner Dashboard access; follow current official guidance for Auth users. Never export password hashes, access/refresh tokens, MFA secrets, or credentials into this repository.
+8. Storage bucket configuration/policies and object bytes. Storage objects are separate from ordinary SQL data export. Keep private buckets private and preserve paths/metadata; validate counts and checksums.
+9. Other project resources: Edge Functions/artifacts, secrets (record existence/location only, not values), webhooks, scheduled jobs, Realtime settings, domains, payment-provider configuration and project-level settings through their official facilities.
+10. A private evidence manifest with timestamp, operator, project ref, CLI/Postgres versions, file names/sizes/hashes, table/object counts, exclusions and verification results. Keep sensitive data and credentials out of Git.
+
+Dashboard CSV exports are only suitable for scoped table data; RLS can hide rows and CSV does not supply schema, grants, functions, triggers, roles, Storage bytes or project configuration. Dashboard automated backups/PITR are recovery mechanisms; they are not a substitute for the protected logical exports and separate Storage/project-resource records required by this checklist. Confirm plan-specific retention and restore capabilities in the project Dashboard.
+
+## Restore order
+
+Restore only to an approved recovery project/environment, after reviewing the matching official restore procedure for the exported format and versions. Do not run restore commands against production as part of this preparation.
+
+1. Confirm destination, versions, extensions, secure access, and recovery approval.
+2. Restore roles/dependencies according to Supabase's supported order; do not recreate managed/reserved roles blindly.
+3. Restore verified live schema and extensions.
+4. Restore functions and triggers with exact owners, `SECURITY DEFINER` settings, `search_path`, and grants reviewed.
+5. Restore/verify indexes, constraints, enum/types, views, and sequence state.
+6. Restore RLS state, policies, grants, and ownership. Never disable RLS as a workaround.
+7. Restore data respecting foreign-key dependencies and sequence state. Restore Auth users only via a current official authorized procedure.
+8. Recreate Storage bucket configuration/policies, then upload object bytes and preserve paths/metadata. Verify object counts/checksums and private access.
+9. Reconfigure/restore other project resources separately using owner-approved official Dashboard/CLI facilities. Do not expose secrets in the repository.
+
+## Verification
+
+- Compare live source and recovery schema/catalog inventories, including tables/columns/types, extensions/enums, constraints, indexes, policies/RLS, functions, triggers, ownership and grants.
+- Compare table row counts and sequence values, documenting intentionally excluded or changing records.
+- Verify foreign-key integrity and representative application data without exposing it.
+- Test RLS with safe test identities for anonymous, customer, and authorized administrator roles; confirm no broader access than intended.
+- Test Auth provider settings and safe test sign-in flows.
+- Compare Storage bucket settings, policies, file counts, sizes and checksums; confirm private objects remain private.
+- Perform a recovery drill in the approved destination and record results before relying on the backup.
+
+## What this repository does not currently contain
+
+- No live SQL schema/roles/data dump, live catalog results, or table row counts.
+- No exported application rows (announcements, artists, music releases, products, tours, memberships, tickets, profiles, roles, homepage/site settings, orders, community records, or other live data).
+- No Auth user export or provider/project configuration export.
+- No Storage bucket inventory/configuration verified against production and no Storage object bytes.
+- No Edge Functions, secrets, webhook/scheduled-job setup, payment-provider settings, Realtime settings, or other project-level backup.
+- No verified Supabase CLI, Docker, or PostgreSQL versions and no certified live dump/restore command.
+
+The repository package is not a complete backup. A complete recovery set remains pending owner authorization, version compatibility verification, live exports, protected storage, and a successful recovery validation.
